@@ -39,6 +39,12 @@ dotnet_diagnostic.IDE1006.severity = error
 dotnet_diagnostic.CS4014.severity = error
 dotnet_diagnostic.CS4013.severity = error
 
+#### DuckAnalyzer (POCU C# 코딩 표준) ####
+# DuckAnalyzer.props를 Import한 프로젝트에서만 적용된다. 빌드 오류로 강제한다.
+dotnet_analyzer_diagnostic.category-DuckStandard.severity = error
+# 규칙을 개별적으로 완화하려면 아래처럼 지정한다.
+# dotnet_diagnostic.DUCK0008.severity = warning
+
 [*.{cpp,h,hpp,cxx,ixx}]
 indent_style = tab
 indent_size = 4
