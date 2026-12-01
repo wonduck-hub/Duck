@@ -77,4 +77,12 @@
     <Project Path="TcpClientTest/TcpClientTest.csproj" Id="3e1b37ac-8671-4c7f-8b7f-b4b1b779aad6" />
     <Project Path="TcpServerTest/TcpServerTest.csproj" />
   </Folder>
+  <Folder Name="/06_Analyze/">
+    <Project Path="DuckAnalyzer/DuckAnalyzer.CodeFixes/DuckAnalyzer.CodeFixes.csproj" Id="7e4a6380-40ed-428d-81ef-6b0a23400c33" />
+    <Project Path="DuckAnalyzer/DuckAnalyzer.Package/DuckAnalyzer.Package.csproj" Id="f0c88eeb-1114-46f7-80fe-219a8aaf3e6b" />
+    <Project Path="DuckAnalyzer/DuckAnalyzer.Test/DuckAnalyzer.Test.csproj" Id="418a8518-3245-46e2-9e6c-02ea367c662e" />
+    <Project Path="DuckAnalyzer/DuckAnalyzer.Vsix/DuckAnalyzer.Vsix.csproj" Id="137c0d13-3b7c-4267-83a9-0be53b0ce168" />
+    <Project Path="DuckAnalyzer/DuckAnalyzer/DuckAnalyzer.csproj" Id="fa21840b-8dd0-4a4a-8668-6c1518f43f75" />
+    <Project Path="DuckAssert/DuckLib.csproj" Id="52bdef81-3fc1-4528-b304-45a1b39ca5a4" />
+  </Folder>
 </Solution>
