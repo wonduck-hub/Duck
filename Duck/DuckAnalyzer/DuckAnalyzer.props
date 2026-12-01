@@ -1,0 +1,11 @@
+<Project>
+
+  <!-- 사용법: 규칙을 강제할 프로젝트의 .csproj에서 이 파일을 Import 한다.
+       <Import Project="..\DuckAnalyzer\DuckAnalyzer.props" /> -->
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)DuckAnalyzer.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
