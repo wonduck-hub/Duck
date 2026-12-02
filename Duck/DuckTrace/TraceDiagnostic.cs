@@ -11,7 +11,7 @@ namespace DuckTrace
         public string FilePath { get; }
         public int Line { get; }
         public string Description { get; }
-
+        public string Status { get; set; } = string.Empty;
         public TraceDiagnostic(string ruleID, string level, string message, string filePath, int line, string description)
         {
             RuleID = ruleID;

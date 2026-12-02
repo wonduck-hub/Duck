@@ -15,5 +15,13 @@
     <Compile Include="..\DuckTrace\ProcessResult.cs" Link="ProcessResult.cs" />
     <Compile Include="..\DuckTrace\ProcessRunner.cs" Link="ProcessRunner.cs" />
     <Compile Include="..\DuckTrace\TraceDiagnostic.cs" Link="TraceDiagnostic.cs" />
+    <Compile Include="..\DuckTrace\BaselineStore.cs" Link="BaselineStore.cs" />
+    <Compile Include="..\DuckTrace\DiagnosticComparison.cs" Link="DiagnosticComparison.cs" />
+    <Compile Include="..\DuckTrace\DiagnosticFingerprint.cs" Link="DiagnosticFingerprint.cs" />
+    <Compile Include="..\DuckTrace\DiagnosticRecord.cs" Link="DiagnosticRecord.cs" />
+    <Compile Include="..\DuckTrace\ReportWriter.cs" Link="ReportWriter.cs" />
+    <Compile Include="..\DuckTrace\RevisionAnalysisService.cs" Link="RevisionAnalysisService.cs" />
+    <Compile Include="..\DuckTrace\SuppressionStore.cs" Link="SuppressionStore.cs" />
+    <Compile Include="..\DuckTrace\ViolationOriginService.cs" Link="ViolationOriginService.cs" />
   </ItemGroup>
 </Project>
