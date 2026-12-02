@@ -9,6 +9,9 @@
     <Compile Include="..\DuckTrace\AnalysisResult.cs" Link="AnalysisResult.cs" />
     <Compile Include="..\DuckTrace\BuildAnalysisService.cs" Link="BuildAnalysisService.cs" />
     <Compile Include="..\DuckTrace\GitHistoryService.cs" Link="GitHistoryService.cs" />
+    <Compile Include="..\DuckTrace\GitHistory.cs" Link="GitHistory.cs" />
+    <Compile Include="..\DuckTrace\GitCommit.cs" Link="GitCommit.cs" />
+    <Compile Include="..\DuckTrace\DiffLine.cs" Link="DiffLine.cs" />
     <Compile Include="..\DuckTrace\ProcessResult.cs" Link="ProcessResult.cs" />
     <Compile Include="..\DuckTrace\ProcessRunner.cs" Link="ProcessRunner.cs" />
     <Compile Include="..\DuckTrace\TraceDiagnostic.cs" Link="TraceDiagnostic.cs" />

@@ -16,6 +16,7 @@
             <TextBlock Text="분석은 dotnet build -t:Rebuild를 실행합니다. 프로젝트 빌드 코드는 임의 작업을 수행할 수 있습니다." TextWrapping="Wrap" Margin="0,4,0,8" />
             <DockPanel Margin="0,0,0,8">
                 <TextBlock DockPanel.Dock="Left" Text="검색: " VerticalAlignment="Center" />
+                <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="표시 0 / 전체 0" Margin="12,0,0,0" VerticalAlignment="Center" />
                 <TextBox x:Name="FilterText" TextChanged="filterChanged" ToolTip="규칙 ID, 메시지, 심각도 또는 파일 경로" />
             </DockPanel>
         </StackPanel>
@@ -26,7 +27,7 @@
                 <ColumnDefinition Width="5" />
                 <ColumnDefinition Width="4*" />
             </Grid.ColumnDefinitions>
-            <DataGrid x:Name="DiagnosticGrid" AutoGenerateColumns="False" IsReadOnly="True"
+            <DataGrid x:Name="DiagnosticGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
                       SelectionChanged="diagnosticSelected" SelectionMode="Single">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="규칙" Binding="{Binding RuleID}" Width="85" />
@@ -45,8 +46,61 @@
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="Git 이력">
-                    <TextBox x:Name="GitText" IsReadOnly="True" FontFamily="Consolas" AcceptsReturn="True"
-                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="2*" MinHeight="90" />
+                            <RowDefinition Height="5" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="3*" MinHeight="100" />
+                        </Grid.RowDefinitions>
+                        <TextBox x:Name="GitText" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0"
+                                 MaxHeight="110" VerticalScrollBarVisibility="Auto"
+                                 Text="진단을 선택하면 해당 파일의 Git 이력을 표시합니다." />
+                        <TextBlock Grid.Row="1" Text="파일 커밋 (최근 20개)" FontWeight="SemiBold" Margin="0,8,0,4" />
+                        <DataGrid x:Name="CommitGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" SelectionMode="Single" SelectionChanged="commitSelected">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="커밋" Binding="{Binding ShortID}" Width="85" />
+                                <DataGridTextColumn Header="날짜" Binding="{Binding Date}" Width="90" />
+                                <DataGridTextColumn Header="작성자" Binding="{Binding Author}" Width="110" />
+                                <DataGridTextColumn Header="메시지" Binding="{Binding Subject}" Width="*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <GridSplitter Grid.Row="3" Height="5" HorizontalAlignment="Stretch" />
+                        <TextBlock x:Name="DiffStatusText" Grid.Row="4" Text="커밋을 선택하면 파일의 변경 내용을 표시합니다."
+                                   FontWeight="SemiBold" Margin="0,8,0,4" TextWrapping="Wrap" />
+                        <ListBox x:Name="DiffList" Grid.Row="5" FontFamily="Consolas" ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True"
+                                 VirtualizingPanel.VirtualizationMode="Recycling">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="3,0" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Added">
+                                            <Setter Property="Background" Value="#DCFCE7" />
+                                            <Setter Property="Foreground" Value="#14532D" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Removed">
+                                            <Setter Property="Background" Value="#FEE2E2" />
+                                            <Setter Property="Foreground" Value="#7F1D1D" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Hunk">
+                                            <Setter Property="Background" Value="#DBEAFE" />
+                                            <Setter Property="Foreground" Value="#1E3A8A" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
                 </TabItem>
                 <TabItem Header="빌드 출력">
                     <TextBox x:Name="BuildText" IsReadOnly="True" FontFamily="Consolas" AcceptsReturn="True"

@@ -14,6 +14,8 @@ namespace DuckTrace
         private readonly ICollectionView mDiagnosticView;
         private CancellationTokenSource? mAnalysisCancellationOrNull;
         private CancellationTokenSource? mGitCancellationOrNull;
+        private CancellationTokenSource? mDiffCancellationOrNull;
+        private GitHistory? mHistoryOrNull;
         private string mProjectPath = string.Empty;
         private string mSarif = string.Empty;
 
@@ -35,16 +37,13 @@ namespace DuckTrace
             }
 
             mProjectPath = dialog.FileName;
-            if (mGitCancellationOrNull != null)
-            {
-                mGitCancellationOrNull.Cancel();
-            }
+            clearGit();
             ProjectText.Text = mProjectPath;
             mSarif = string.Empty;
             mDiagnostics.Clear();
             DetailText.Clear();
-            GitText.Clear();
             BuildText.Clear();
+            updateCount();
             ExportButton.IsEnabled = false;
             AnalyzeButton.IsEnabled = true;
             StatusText.Text = "프로젝트 선택됨. 분석 버튼을 눌러 빌드를 실행하세요.";
@@ -67,8 +66,9 @@ namespace DuckTrace
             mDiagnostics.Clear();
             mSarif = string.Empty;
             DetailText.Clear();
-            GitText.Clear();
+            clearGit();
             BuildText.Clear();
+            updateCount();
             StatusText.Text = "빌드 및 분석 중...";
             CancellationTokenSource cancellation = new CancellationTokenSource();
             mAnalysisCancellationOrNull = cancellation;
@@ -83,6 +83,7 @@ namespace DuckTrace
                     mDiagnostics.Add(diagnostic);
                 }
 
+                updateCount();
                 ExportButton.IsEnabled = mSarif.Length > 0;
                 StatusText.Text = $"진단 {mDiagnostics.Count}개. 빌드 종료 코드: {result.ExitCode}. {result.Notice}";
             }
@@ -140,7 +141,13 @@ namespace DuckTrace
             if (mDiagnosticView != null)
             {
                 mDiagnosticView.Refresh();
+                updateCount();
             }
+        }
+
+        private void updateCount()
+        {
+            CountText.Text = $"표시 {mDiagnosticView.Cast<object>().Count()} / 전체 {mDiagnostics.Count}";
         }
 
         private bool matchesFilter(object item)
@@ -155,16 +162,12 @@ namespace DuckTrace
 
         private async void diagnosticSelected(object sender, SelectionChangedEventArgs args)
         {
-            if (mGitCancellationOrNull != null)
-            {
-                mGitCancellationOrNull.Cancel();
-            }
+            clearGit();
 
             TraceDiagnostic? diagnosticOrNull = DiagnosticGrid.SelectedItem as TraceDiagnostic;
             if (diagnosticOrNull == null)
             {
                 DetailText.Clear();
-                GitText.Clear();
                 return;
             }
 
@@ -174,10 +177,16 @@ namespace DuckTrace
             mGitCancellationOrNull = cancellation;
             try
             {
-                string history = await GitHistoryService.GetHistory(diagnosticOrNull.FilePath, diagnosticOrNull.Line, cancellation.Token);
+                GitHistory history = await GitHistoryService.GetHistory(diagnosticOrNull.FilePath, diagnosticOrNull.Line, cancellation.Token);
                 if (!cancellation.IsCancellationRequested)
                 {
-                    GitText.Text = history;
+                    mHistoryOrNull = history;
+                    GitText.Text = history.Summary;
+                    CommitGrid.ItemsSource = history.Commits;
+                    if (history.Commits.Count > 0)
+                    {
+                        CommitGrid.SelectedIndex = 0;
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -186,7 +195,10 @@ namespace DuckTrace
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException
                                                || exception is InvalidOperationException || exception is System.ComponentModel.Win32Exception)
             {
-                GitText.Text = $"Git 조회 실패: {exception.Message}";
+                if (!cancellation.IsCancellationRequested)
+                {
+                    GitText.Text = $"Git 조회 실패: {exception.Message}";
+                }
             }
             finally
             {
@@ -196,6 +208,96 @@ namespace DuckTrace
                 }
                 cancellation.Dispose();
             }
+        }
+
+        private async void commitSelected(object sender, SelectionChangedEventArgs args)
+        {
+            if (mDiffCancellationOrNull != null)
+            {
+                mDiffCancellationOrNull.Cancel();
+            }
+            DiffList.ItemsSource = null;
+            GitCommit? commitOrNull = CommitGrid.SelectedItem as GitCommit;
+            GitHistory? historyOrNull = mHistoryOrNull;
+            if (commitOrNull == null || historyOrNull == null)
+            {
+                DiffStatusText.Text = "커밋을 선택하면 파일의 변경 내용을 표시합니다.";
+                return;
+            }
+
+            DiffStatusText.Text = $"{commitOrNull.ShortID}의 파일 diff 조회 중...";
+            CancellationTokenSource cancellation = new CancellationTokenSource();
+            mDiffCancellationOrNull = cancellation;
+            try
+            {
+                string diff = await GitHistoryService.GetDiff(historyOrNull, commitOrNull, cancellation.Token);
+                if (!cancellation.IsCancellationRequested)
+                {
+                    if (diff.Length == 0)
+                    {
+                        DiffStatusText.Text = "이 커밋에서 표시할 파일 변경 내용이 없습니다.";
+                    }
+                    else
+                    {
+                        List<DiffLine> lines = new List<DiffLine>();
+                        using (StringReader reader = new StringReader(diff))
+                        {
+                            string? lineOrNull;
+                            bool bInHunk = false;
+                            while ((lineOrNull = reader.ReadLine()) != null)
+                            {
+                                if (lineOrNull.StartsWith("diff --git ", StringComparison.Ordinal))
+                                {
+                                    bInHunk = false;
+                                }
+                                else if (lineOrNull.StartsWith("@@", StringComparison.Ordinal))
+                                {
+                                    bInHunk = true;
+                                }
+                                lines.Add(new DiffLine(lineOrNull, bInHunk));
+                            }
+                        }
+                        DiffList.ItemsSource = lines;
+                        DiffStatusText.Text = $"{commitOrNull.ShortID} · 선택한 파일의 변경 내용 (초록: 추가, 빨강: 삭제)";
+                    }
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException
+                                               || exception is InvalidOperationException || exception is System.ComponentModel.Win32Exception)
+            {
+                if (!cancellation.IsCancellationRequested)
+                {
+                    DiffStatusText.Text = $"Git 조회 실패: {exception.Message}";
+                }
+            }
+            finally
+            {
+                if (mDiffCancellationOrNull == cancellation)
+                {
+                    mDiffCancellationOrNull = null;
+                }
+                cancellation.Dispose();
+            }
+        }
+
+        private void clearGit()
+        {
+            if (mGitCancellationOrNull != null)
+            {
+                mGitCancellationOrNull.Cancel();
+            }
+            if (mDiffCancellationOrNull != null)
+            {
+                mDiffCancellationOrNull.Cancel();
+            }
+            mHistoryOrNull = null;
+            CommitGrid.ItemsSource = null;
+            DiffList.ItemsSource = null;
+            GitText.Text = "진단을 선택하면 해당 파일의 Git 이력을 표시합니다.";
+            DiffStatusText.Text = "커밋을 선택하면 파일의 변경 내용을 표시합니다.";
         }
     }
 }
