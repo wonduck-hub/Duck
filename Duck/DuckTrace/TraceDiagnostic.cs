@@ -12,6 +12,10 @@ namespace DuckTrace
         public int Line { get; }
         public string Description { get; }
         public string Status { get; set; } = string.Empty;
+        public bool IsNew { get; set; }
+        public bool IsSuppressed { get; set; }
+        public bool IsSuppressionExpired { get; set; }
+
         public TraceDiagnostic(string ruleID, string level, string message, string filePath, int line, string description)
         {
             RuleID = ruleID;

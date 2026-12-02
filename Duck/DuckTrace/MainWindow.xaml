@@ -1,26 +1,82 @@
 <Window x:Class="DuckTrace.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DuckTrace" Height="820" Width="1400" MinHeight="600" MinWidth="1000">
+        Title="DuckTrace" Height="860" Width="1400" MinHeight="600" MinWidth="1000"
+        AllowDrop="True" Drop="projectDropped" PreviewKeyDown="windowKeyDown" Closing="windowClosing">
     <DockPanel Margin="12">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="DuckTrace" FontSize="26" FontWeight="SemiBold" />
-            <TextBlock Text="C# 프로젝트의 빌드 진단과 Git 이력을 연결합니다. 신뢰할 수 있는 프로젝트만 분석하세요." Margin="0,3,0,10" />
-            <WrapPanel Margin="0,0,0,10">
-                <Button x:Name="OpenButton" Content="프로젝트 열기" Click="openProject" Padding="12,5" Margin="0,0,8,0" />
-                <Button x:Name="AnalyzeButton" Content="분석" Click="analyze" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
-                <Button x:Name="CancelButton" Content="취소" Click="cancelAnalysis" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
-                <Button x:Name="ExportButton" Content="SARIF 저장" Click="exportSarif" Padding="12,5" IsEnabled="False" />
+            <DockPanel>
+                <ToggleButton x:Name="DarkModeToggle" DockPanel.Dock="Right" Content="다크 모드" Padding="10,4"
+                              VerticalAlignment="Top" Checked="themeChanged" Unchecked="themeChanged" />
+                <TextBlock Text="DuckTrace" FontSize="26" FontWeight="SemiBold" />
+            </DockPanel>
+            <TextBlock Text="C# 프로젝트의 빌드 진단과 Git 이력을 연결합니다. 신뢰할 수 있는 프로젝트만 분석하세요. (.csproj 파일이나 폴더를 끌어다 놓아도 열립니다)" Margin="0,3,0,10" TextWrapping="Wrap" />
+            <WrapPanel Margin="0,0,0,6">
+                <Button x:Name="OpenButton" Content="프로젝트 열기 (Ctrl+O)" Click="openProject" Padding="12,5" Margin="0,0,8,0" />
+                <ComboBox x:Name="RecentCombo" Width="230" Margin="0,0,8,0" SelectionChanged="recentSelected" ToolTip="최근 프로젝트" />
+                <Button x:Name="AnalyzeButton" Content="분석 (F5)" Click="analyze" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="CancelButton" Content="취소 (Esc)" Click="cancelOperation" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="ExportButton" Content="SARIF 저장" Click="exportSarif" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="ReportButton" Content="리포트 저장" Click="exportReport" Padding="12,5" IsEnabled="False" />
+            </WrapPanel>
+            <WrapPanel Margin="0,0,0,6">
+                <Button x:Name="BaselineSaveButton" Content="베이스라인 저장" Click="saveBaseline" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="BaselineLoadButton" Content="베이스라인 불러오기" Click="loadBaseline" Padding="12,5" Margin="0,0,16,0" IsEnabled="False" />
+                <TextBlock Text="Git 기준: " VerticalAlignment="Center" />
+                <TextBox x:Name="GitRefText" Width="150" Text="main" VerticalAlignment="Center" Margin="0,0,8,0" ToolTip="브랜치, 태그 또는 커밋 (예: main, origin/main, v1.0)" />
+                <Button x:Name="CompareButton" Content="Git 기준과 비교" Click="compareWithGit" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="ClearComparisonButton" Content="비교 해제" Click="clearComparison" Padding="12,5" IsEnabled="False" />
+            </WrapPanel>
+            <WrapPanel Margin="0,0,0,6">
+                <TextBlock Text="선택한 진단: " VerticalAlignment="Center" />
+                <Button x:Name="OriginButton" Content="도입 커밋 찾기" Click="findOrigin" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="SuppressButton" Content="억제..." Click="suppressSelected" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="UnsuppressButton" Content="억제 해제" Click="unsuppressSelected" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="VisualStudioButton" Content="Visual Studio에서 열기" Click="openInVisualStudio" Padding="12,5" Margin="0,0,8,0" IsEnabled="False" />
+                <Button x:Name="VSCodeButton" Content="VS Code에서 열기" Click="openInVSCode" Padding="12,5" IsEnabled="False" />
             </WrapPanel>
             <TextBlock x:Name="ProjectText" Text="C# 프로젝트(.csproj)를 선택하세요." TextWrapping="Wrap" />
-            <TextBlock Text="분석은 dotnet build -t:Rebuild를 실행합니다. 프로젝트 빌드 코드는 임의 작업을 수행할 수 있습니다." TextWrapping="Wrap" Margin="0,4,0,8" />
+            <TextBlock Text="분석은 dotnet build -t:Rebuild를 실행합니다. 프로젝트 빌드 코드는 임의 작업을 수행할 수 있습니다." TextWrapping="Wrap" Margin="0,4,0,4" />
+            <TextBlock x:Name="ChangeNoticeText" Visibility="Collapsed" Foreground="DarkOrange" FontWeight="SemiBold" TextWrapping="Wrap"
+                       Text="분석 후 소스 파일이 변경되었습니다. 결과가 오래되었을 수 있으니 다시 분석하세요 (F5)." Margin="0,0,0,4" />
+            <Expander Header="요약 (레벨별 개수, 신규/기존, 핫스팟)" IsExpanded="True" Margin="0,0,0,6">
+                <TextBox x:Name="DashboardText" IsReadOnly="True" BorderThickness="0" FontFamily="Consolas" TextWrapping="Wrap"
+                         Text="분석 후 요약이 표시됩니다." />
+            </Expander>
             <DockPanel Margin="0,0,0,8">
-                <TextBlock DockPanel.Dock="Left" Text="검색: " VerticalAlignment="Center" />
                 <TextBlock x:Name="CountText" DockPanel.Dock="Right" Text="표시 0 / 전체 0" Margin="12,0,0,0" VerticalAlignment="Center" />
-                <TextBox x:Name="FilterText" TextChanged="filterChanged" ToolTip="규칙 ID, 메시지, 심각도 또는 파일 경로" />
+                <ComboBox x:Name="GroupCombo" DockPanel.Dock="Right" Width="110" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="groupChanged" ToolTip="그룹 보기">
+                    <ComboBoxItem Content="그룹 없음" Tag="" />
+                    <ComboBoxItem Content="규칙별" Tag="RuleID" />
+                    <ComboBoxItem Content="파일별" Tag="FilePath" />
+                    <ComboBoxItem Content="수준별" Tag="Level" />
+                    <ComboBoxItem Content="상태별" Tag="Status" />
+                </ComboBox>
+                <ComboBox x:Name="LevelCombo" DockPanel.Dock="Right" Width="90" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="filterOptionChanged" ToolTip="수준 필터">
+                    <ComboBoxItem Content="전체 수준" Tag="" />
+                    <ComboBoxItem Content="error" Tag="error" />
+                    <ComboBoxItem Content="warning" Tag="warning" />
+                    <ComboBoxItem Content="note" Tag="note" />
+                </ComboBox>
+                <CheckBox x:Name="ShowSuppressedCheck" DockPanel.Dock="Right" Content="억제 항목 표시" Margin="8,0,0,0" VerticalAlignment="Center"
+                          Checked="filterOptionChanged" Unchecked="filterOptionChanged" />
+                <CheckBox x:Name="NewOnlyCheck" DockPanel.Dock="Right" Content="새 위반만 표시" Margin="8,0,0,0" VerticalAlignment="Center"
+                          IsEnabled="False" Checked="filterOptionChanged" Unchecked="filterOptionChanged" />
+                <TextBlock DockPanel.Dock="Left" Text="검색: " VerticalAlignment="Center" />
+                <TextBox x:Name="FilterText" TextChanged="filterChanged" ToolTip="규칙 ID, 메시지, 심각도, 상태 또는 파일 경로" />
             </DockPanel>
         </StackPanel>
-        <TextBlock x:Name="StatusText" DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap" Text="준비됨" />
+        <Grid DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="StatusText" TextWrapping="Wrap" Text="준비됨" VerticalAlignment="Center" />
+            <StackPanel x:Name="ProgressPanel" Grid.Column="1" Orientation="Horizontal" Visibility="Collapsed" Margin="12,0,0,0">
+                <TextBlock x:Name="ElapsedText" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ProgressBar IsIndeterminate="True" Width="160" Height="14" />
+            </StackPanel>
+        </Grid>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
@@ -28,8 +84,53 @@
                 <ColumnDefinition Width="4*" />
             </Grid.ColumnDefinitions>
             <DataGrid x:Name="DiagnosticGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
-                      SelectionChanged="diagnosticSelected" SelectionMode="Single">
+                      SelectionChanged="diagnosticSelected" SelectionMode="Single" CanUserSortColumns="True">
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="도입 커밋 찾기" Click="findOrigin" />
+                        <MenuItem Header="억제..." Click="suppressSelected" />
+                        <MenuItem Header="억제 해제" Click="unsuppressSelected" />
+                        <Separator />
+                        <MenuItem Header="Visual Studio에서 열기" Click="openInVisualStudio" />
+                        <MenuItem Header="VS Code에서 열기" Click="openInVSCode" />
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsNew}" Value="True">
+                                <Setter Property="FontWeight" Value="Bold" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsSuppressed}" Value="True">
+                                <Setter Property="Foreground" Value="Gray" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.GroupStyle>
+                    <GroupStyle>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="GroupItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="GroupItem">
+                                            <Expander IsExpanded="True">
+                                                <Expander.Header>
+                                                    <TextBlock FontWeight="SemiBold">
+                                                        <Run Text="{Binding Name, Mode=OneWay}" /><Run Text="  (" /><Run Text="{Binding ItemCount, Mode=OneWay}" /><Run Text="개)" />
+                                                    </TextBlock>
+                                                </Expander.Header>
+                                                <ItemsPresenter />
+                                            </Expander>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
+                    </GroupStyle>
+                </DataGrid.GroupStyle>
                 <DataGrid.Columns>
+                    <DataGridTextColumn Header="상태" Binding="{Binding Status}" Width="80" />
                     <DataGridTextColumn Header="규칙" Binding="{Binding RuleID}" Width="85" />
                     <DataGridTextColumn Header="수준" Binding="{Binding Level}" Width="65" />
                     <DataGridTextColumn Header="메시지" Binding="{Binding Message}" Width="*" />
@@ -38,7 +139,7 @@
                 </DataGrid.Columns>
             </DataGrid>
             <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" />
-            <TabControl Grid.Column="2">
+            <TabControl x:Name="DetailTabs" Grid.Column="2">
                 <TabItem Header="진단 / 소스">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <TextBox x:Name="DetailText" IsReadOnly="True" TextWrapping="Wrap"
@@ -102,12 +203,22 @@
                         </ListBox>
                     </Grid>
                 </TabItem>
+                <TabItem x:Name="ComparisonTab" Header="비교 결과">
+                    <TextBox x:Name="ComparisonText" IsReadOnly="True" FontFamily="Consolas" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             Text="베이스라인을 불러오거나 Git 기준과 비교하면 새로 생긴 위반과 해결된 위반을 표시합니다." />
+                </TabItem>
+                <TabItem x:Name="OriginTab" Header="도입 커밋">
+                    <TextBox x:Name="OriginText" IsReadOnly="True" AcceptsReturn="True"
+                             TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                             Text="진단을 선택하고 '도입 커밋 찾기'를 누르세요. 이 줄을 바꾼 커밋들을 이분 탐색하며 여러 번 빌드하므로 시간이 걸릴 수 있습니다." />
+                </TabItem>
                 <TabItem Header="빌드 출력">
                     <TextBox x:Name="BuildText" IsReadOnly="True" FontFamily="Consolas" AcceptsReturn="True"
                              TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
                 </TabItem>
                 <TabItem Header="검사 범위">
-                    <TextBlock Margin="10" TextWrapping="Wrap"><Run Text="현재 프로젝트의 빌드에서 실행되는 컴파일러와 분석기의 진단만 표시합니다. DuckAnalyzer를 사용하려면 대상 프로젝트에 연결해야 합니다."/><LineBreak/><LineBreak/><Run Text="외부 입력 검증, 예외 처리의 적절성, 내부 계약과 Debug.Assert의 충분성은 자동으로 보장하지 않습니다. 부분 검사와 오탐은 DuckAnalyzer/IMPLEMENTATION.md를 참조하세요."/><LineBreak/><LineBreak/><Run Text="Git blame은 마지막 변경 단서이며 위반을 도입한 커밋의 증거가 아닙니다. 변경 전후 비교와 의심 영역 추정은 아직 지원하지 않습니다."/></TextBlock>
+                    <TextBlock Margin="10" TextWrapping="Wrap"><Run Text="현재 프로젝트의 빌드에서 실행되는 컴파일러와 분석기의 진단만 표시합니다. DuckAnalyzer를 사용하려면 대상 프로젝트에 연결해야 합니다."/><LineBreak/><LineBreak/><Run Text="외부 입력 검증, 예외 처리의 적절성, 내부 계약과 Debug.Assert의 충분성은 자동으로 보장하지 않습니다. 부분 검사와 오탐은 DuckAnalyzer/IMPLEMENTATION.md를 참조하세요."/><LineBreak/><LineBreak/><Run Text="Git blame과 도입 커밋 탐색은 조사 단서이며 위반을 도입한 커밋의 증거가 아닙니다. 이름이 바뀐 파일이나 다른 줄의 변경으로 생긴 위반은 정확하지 않을 수 있습니다. 위반 비교는 줄 번호가 아닌 줄 내용 지문으로 같은 위반을 판단합니다."/></TextBlock>
                 </TabItem>
             </TabControl>
         </Grid>

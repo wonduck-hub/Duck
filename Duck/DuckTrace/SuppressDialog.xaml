@@ -1,0 +1,20 @@
+<Window x:Class="DuckTrace.SuppressDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="위반 억제" Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="14">
+        <TextBlock x:Name="TargetText" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,10" />
+        <TextBlock Text="사유 (필수)" />
+        <TextBox x:Name="ReasonText" Margin="0,3,0,8" />
+        <TextBlock Text="담당자" />
+        <TextBox x:Name="OwnerText" Margin="0,3,0,8" />
+        <TextBlock Text="만료일 (yyyy-MM-dd, 비우면 만료 없음)" />
+        <TextBox x:Name="ExpiresText" Margin="0,3,0,8" />
+        <TextBlock x:Name="ErrorText" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="억제" IsDefault="True" Click="confirm" Padding="16,4" Margin="0,0,8,0" />
+            <Button Content="취소" IsCancel="True" Padding="16,4" />
+        </StackPanel>
+    </StackPanel>
+</Window>
