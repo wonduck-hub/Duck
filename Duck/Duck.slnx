@@ -27,6 +27,7 @@
       <Platform Solution="*|x86" Project="x86" />
       <Deploy />
     </Project>
+    <Project Path="DuckMerge/DuckMerge.csproj" />
     <Project Path="DuckChatForm/DuckChatForm.csproj" Id="cb9a4329-6be3-4d18-930e-5f62453f301a">
       <Platform Solution="*|Any CPU" Project="x64" />
       <Platform Solution="*|ARM64" Project="ARM64" />
