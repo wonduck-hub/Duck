@@ -9,6 +9,13 @@
 - Navigate difference rows with F7 and Shift+F7.
 - Copy selected comparison rows and select all rows.
 - Re-run a comparison with F5.
+- Edit either side in the comparison grid, add or remove lines, and save with Ctrl+S.
+- Reload external file changes automatically after a short debounce.
+- Keep local edits when an external change arrives, or reload the external version from the conflict prompt.
+- Preserve the file's detected text encoding, line ending style, and trailing newline when saving.
+- Open a Git working folder to browse only changed files in a folder tree.
+- Compare each changed file from `HEAD` against its current working-tree contents; edit and save the working copy from Duck Merge.
+- Refresh the Git change tree automatically when files in the repository change.
 
 ## Run
 

@@ -1,8 +1,9 @@
 <Window x:Class="DuckMerge.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DuckMerge"
         Title="Duck Merge" Height="820" Width="1320" MinHeight="560" MinWidth="900"
-        Background="#FFF5F6F8" WindowStartupLocation="CenterScreen">
+        Background="#FFF5F6F8" WindowStartupLocation="CenterScreen" Closing="Window_Closing">
     <Window.Resources>
         <Style x:Key="ToolButtonStyle" TargetType="Button">
             <Setter Property="Padding" Value="10,6" />
@@ -32,12 +33,21 @@
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="FontFamily" Value="Consolas" />
         </Style>
+        <HierarchicalDataTemplate DataType="{x:Type local:ChangedFileNode}" ItemsSource="{Binding Children}">
+            <DockPanel LastChildFill="True" MinWidth="210">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" Foreground="#FF66727E" Margin="8,0,2,0" />
+                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </HierarchicalDataTemplate>
     </Window.Resources>
     <DockPanel>
         <Menu DockPanel.Dock="Top" Background="#FFF5F6F8" Padding="5,2">
             <MenuItem Header="_File">
                 <MenuItem Header="Open Left…" InputGestureText="Ctrl+O" Click="OpenLeft_Click" />
                 <MenuItem Header="Open Right…" Click="OpenRight_Click" />
+                <MenuItem Header="Open Git Folder…" Click="OpenGitFolder_Click" />
+                <Separator />
+                <MenuItem Header="_Save" InputGestureText="Ctrl+S" Click="Save_Click" />
                 <Separator />
                 <MenuItem Header="Compare" InputGestureText="F5" Click="Compare_Click" />
                 <MenuItem Header="Swap Sides" Click="SwapSides_Click" />
@@ -47,6 +57,14 @@
             <MenuItem Header="_Edit">
                 <MenuItem Header="Copy" InputGestureText="Ctrl+C" Click="Copy_Click" />
                 <MenuItem Header="Select All" InputGestureText="Ctrl+A" Click="SelectAll_Click" />
+                <Separator />
+                <MenuItem Header="Add Line to Left" Click="AddLeftLine_Click" />
+                <MenuItem Header="Remove Selected Left Line" Click="RemoveLeftLine_Click" />
+                <MenuItem Header="Add Line to Right" Click="AddRightLine_Click" />
+                <MenuItem Header="Remove Selected Right Line" Click="RemoveRightLine_Click" />
+            </MenuItem>
+            <MenuItem Header="_Git">
+                <MenuItem Header="Refresh Changed Files" Click="RefreshGitChanges_Click" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Next Difference" InputGestureText="F7" Click="NextDifference_Click" />
@@ -60,7 +78,14 @@
             <StackPanel Orientation="Horizontal">
                 <Button Style="{StaticResource ToolButtonStyle}" Content="Open Left" Click="OpenLeft_Click" />
                 <Button Style="{StaticResource ToolButtonStyle}" Content="Open Right" Click="OpenRight_Click" />
+                <Button Style="{StaticResource ToolButtonStyle}" Content="Git Folder" Click="OpenGitFolder_Click" />
+                <Button Style="{StaticResource ToolButtonStyle}" Content="Save  Ctrl+S" Click="Save_Click" />
                 <Button Style="{StaticResource ToolButtonStyle}" Content="Compare  F5" Click="Compare_Click" />
+                <Separator Margin="8,0" />
+                <Button Style="{StaticResource ToolButtonStyle}" Content="L+" ToolTip="Add a line to the left file" Click="AddLeftLine_Click" />
+                <Button Style="{StaticResource ToolButtonStyle}" Content="L−" ToolTip="Remove the selected left line" Click="RemoveLeftLine_Click" />
+                <Button Style="{StaticResource ToolButtonStyle}" Content="R+" ToolTip="Add a line to the right file" Click="AddRightLine_Click" />
+                <Button Style="{StaticResource ToolButtonStyle}" Content="R−" ToolTip="Remove the selected right line" Click="RemoveRightLine_Click" />
                 <Separator Margin="8,0" />
                 <Button Style="{StaticResource ToolButtonStyle}" Content="◀ Previous  Shift+F7" Click="PreviousDifference_Click" />
                 <Button Style="{StaticResource ToolButtonStyle}" Content="Next  F7 ▶" Click="NextDifference_Click" />
@@ -78,45 +103,73 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,8">
+            <Border Grid.Row="0" Background="#FFE9EEF3" BorderBrush="#FFD9DEE4" BorderThickness="1" Padding="8,5" Margin="0,0,0,8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="GIT WORKING FOLDER" FontSize="10" FontWeight="Bold" Foreground="#FF71808E" Margin="0,0,10,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="GitRootText" Text="Git 폴더를 열어 변경 파일을 확인하세요." TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+            <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="34" />
+                    <ColumnDefinition Width="280" MinWidth="210" />
+                    <ColumnDefinition Width="5" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="White" BorderBrush="#FFD9DEE4" BorderThickness="1" Padding="10,8">
+                <Border Grid.Column="0" Background="White" BorderBrush="#FFD9DEE4" BorderThickness="1">
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Browse…" Click="OpenLeft_Click" Padding="9,3" />
-                        <StackPanel>
-                            <TextBlock Text="LEFT FILE" FontSize="10" FontWeight="Bold" Foreground="#FF71808E" />
-                            <TextBlock x:Name="LeftPathText" Text="파일을 선택하세요" TextTrimming="CharacterEllipsis" FontSize="13" />
-                        </StackPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="CHANGED FILES" FontWeight="Bold" FontSize="11" Foreground="#FF71808E" Padding="10,9" />
+                        <TextBlock x:Name="GitChangeCountText" DockPanel.Dock="Bottom" Text="Git 폴더가 열리지 않았습니다." Foreground="#FF66727E" Padding="10,7" />
+                        <TreeView x:Name="ChangedFilesTree" BorderThickness="0" SelectedItemChanged="ChangedFilesTree_SelectedItemChanged" />
                     </DockPanel>
                 </Border>
-                <TextBlock Grid.Column="1" Text="↔" FontSize="18" Foreground="#FF788492" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                <Border Grid.Column="2" Background="White" BorderBrush="#FFD9DEE4" BorderThickness="1" Padding="10,8">
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Content="Browse…" Click="OpenRight_Click" Padding="9,3" />
-                        <StackPanel>
-                            <TextBlock Text="RIGHT FILE" FontSize="10" FontWeight="Bold" Foreground="#FF71808E" />
-                            <TextBlock x:Name="RightPathText" Text="파일을 선택하세요" TextTrimming="CharacterEllipsis" FontSize="13" />
-                        </StackPanel>
-                    </DockPanel>
-                </Border>
+                <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="#FFE1E5E9" />
+                <Grid Grid.Column="2" Margin="10,0,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="34" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="White" BorderBrush="#FFD9DEE4" BorderThickness="1" Padding="10,8">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Browse…" Click="OpenLeft_Click" Padding="9,3" />
+                                <StackPanel>
+                                    <TextBlock Text="BEFORE / LEFT" FontSize="10" FontWeight="Bold" Foreground="#FF71808E" />
+                                    <TextBlock x:Name="LeftPathText" Text="파일을 선택하세요" TextTrimming="CharacterEllipsis" FontSize="13" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="↔" FontSize="18" Foreground="#FF788492" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Grid.Column="2" Background="White" BorderBrush="#FFD9DEE4" BorderThickness="1" Padding="10,8">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Browse…" Click="OpenRight_Click" Padding="9,3" />
+                                <StackPanel>
+                                    <TextBlock Text="AFTER / WORKING" FontSize="10" FontWeight="Bold" Foreground="#FF71808E" />
+                                    <TextBlock x:Name="RightPathText" Text="파일을 선택하세요" TextTrimming="CharacterEllipsis" FontSize="13" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                    <DataGrid x:Name="CompareGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="False"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
+                              GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#FFE7E9EC"
+                              HeadersVisibility="Column" RowStyle="{StaticResource CompareRowStyle}"
+                              SelectionMode="Extended" SelectionUnit="FullRow" FontSize="13" Background="White"
+                              BorderBrush="#FFD9DEE4" BorderThickness="1" EnableRowVirtualization="True"
+                              CellEditEnding="CompareGrid_CellEditEnding">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="L#" Binding="{Binding LeftLineNumber}" Width="54" CellStyle="{StaticResource LineNumberStyle}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Left file" Binding="{Binding LeftText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" CellStyle="{StaticResource TextCellStyle}" />
+                            <DataGridTextColumn Header="R#" Binding="{Binding RightLineNumber}" Width="54" CellStyle="{StaticResource LineNumberStyle}" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Right file" Binding="{Binding RightText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" CellStyle="{StaticResource TextCellStyle}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
             </Grid>
-            <DataGrid x:Name="CompareGrid" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" CanUserDeleteRows="False" CanUserResizeRows="False"
-                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#FFE7E9EC"
-                      HeadersVisibility="Column" RowStyle="{StaticResource CompareRowStyle}"
-                      SelectionMode="Single" SelectionUnit="FullRow" FontSize="13" Background="White"
-                      BorderBrush="#FFD9DEE4" BorderThickness="1" EnableRowVirtualization="True">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="L#" Binding="{Binding LeftLineNumber}" Width="54" CellStyle="{StaticResource LineNumberStyle}" />
-                    <DataGridTextColumn Header="Left file" Binding="{Binding LeftText}" Width="*" CellStyle="{StaticResource TextCellStyle}" />
-                    <DataGridTextColumn Header="R#" Binding="{Binding RightLineNumber}" Width="54" CellStyle="{StaticResource LineNumberStyle}" />
-                    <DataGridTextColumn Header="Right file" Binding="{Binding RightText}" Width="*" CellStyle="{StaticResource TextCellStyle}" />
-                </DataGrid.Columns>
-            </DataGrid>
         </Grid>
     </DockPanel>
 </Window>
