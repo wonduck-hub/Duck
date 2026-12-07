@@ -6,18 +6,33 @@
     <Platform Name="x86" />
   </Configurations>
   <Folder Name="/00_StudyProject/">
-    <Project Path="CPlusPlus/CPlusPlus.vcxproj" Id="7cc18d2d-afe8-4da0-8532-8fb5ef3af06b" />
+    <Project Path="CPlusPlus/CPlusPlus.vcxproj" Id="7cc18d2d-afe8-4da0-8532-8fb5ef3af06b">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/01_DuckAPI/">
-    <Project Path="Communication/Communication.csproj" Id="af112935-9192-4343-900e-453bc0fa4f3c" />
-    <Project Path="DAI/DAI.csproj" Id="b748c210-d69f-4cf3-9c4b-b5ca194c4ae2" />
-    <Project Path="DLogger/DLogger.csproj" />
-    <Project Path="DMedia/DMedia.csproj" />
-    <Project Path="DStructLib/DStructLib.vcxproj" Id="985e4cff-a718-4204-b315-5a0079a2ff79" />
-    <Project Path="Physics2D/DuckPhysics.csproj" />
+    <Project Path="Communication/Communication.csproj" Id="af112935-9192-4343-900e-453bc0fa4f3c">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DAI/DAI.csproj" Id="b748c210-d69f-4cf3-9c4b-b5ca194c4ae2">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DLogger/DLogger.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DMedia/DMedia.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DStructLib/DStructLib.vcxproj" Id="985e4cff-a718-4204-b315-5a0079a2ff79">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="Physics2D/DuckPhysics.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/02_Portfolio/">
     <Project Path="DHexEditor/DHexEditor.vcxproj" Id="1e53969f-c709-477b-938f-7f068fc83bc2">
+      <Build Solution="Debug|x64" Project="false" />
       <Deploy />
     </Project>
     <Project Path="DuckChat/DuckChat.csproj" Id="6d79fd69-d115-4702-a1b2-1af3832075ba">
@@ -25,46 +40,76 @@
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
+      <Build Solution="Debug|x64" Project="false" />
       <Deploy />
     </Project>
-    <Project Path="DuckMerge/DuckMerge.csproj" />
     <Project Path="DuckChatForm/DuckChatForm.csproj" Id="cb9a4329-6be3-4d18-930e-5f62453f301a">
       <Platform Solution="*|Any CPU" Project="x64" />
       <Platform Solution="*|ARM64" Project="ARM64" />
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
+      <Build Solution="Debug|x64" Project="false" />
     </Project>
-    <Project Path="DuckChatServer/DuckChatCommon.vcxproj" Id="131a8dad-0b7b-40a7-8ac8-c036612a83ca" />
-    <Project Path="DuckChatServer/DuckChatServer.vcxproj" Id="d0ed02b0-9832-4a1c-bf9d-591be7c793fa" />
-    <Project Path="DuckHex/DuckHex.vcxproj" Id="9c2ebf12-05eb-4a59-bc58-25b58ebe31d2" />
-    <Project Path="DuckSarifMonitor/DuckQualityMonitor.csproj" Id="820daf6d-dfe8-4eb8-8b95-51b4fdd3fd3b" />
-    <Project Path="TestPhysics2D/WatermelonGameWindows.csproj" />
+    <Project Path="DuckChatServer/DuckChatCommon.vcxproj" Id="131a8dad-0b7b-40a7-8ac8-c036612a83ca">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckChatServer/DuckChatServer.vcxproj" Id="d0ed02b0-9832-4a1c-bf9d-591be7c793fa">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckHex/DuckHex.vcxproj" Id="9c2ebf12-05eb-4a59-bc58-25b58ebe31d2">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckSarifMonitor/DuckQualityMonitor.csproj" Id="820daf6d-dfe8-4eb8-8b95-51b4fdd3fd3b">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="TestPhysics2D/WatermelonGameWindows.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
     <Project Path="WatermelonGameMobile/WatermelonGameMobile.csproj" Id="850a4334-822d-4065-aeaf-c0f6b012958e">
+      <Build Solution="Debug|x64" Project="false" />
       <Deploy Solution="Debug|Any CPU" />
     </Project>
   </Folder>
   <Folder Name="/03_ShcoolProject/">
-    <Project Path="SampleProjects/AutoDuck/AutoDuck.csproj" />
-    <Project Path="SampleProjects/ExcelManager/Duck.OfficeAutomationModule.csproj" />
+    <Project Path="SampleProjects/AutoDuck/AutoDuck.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="SampleProjects/ExcelManager/Duck.OfficeAutomationModule.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
     <Project Path="SampleProjects/ThreadTest/ThreadTest.vcxproj" Id="52cb8e37-2e13-4feb-9f75-093dc6c965a2">
       <Platform Solution="*|ARM64" Project="x64" />
+      <Build Solution="Debug|x64" Project="false" />
     </Project>
     <Project Path="SampleProjects/WormGame/WormGame.vcxproj" Id="5128418d-a92b-4ccc-906f-0e46791903ff">
       <Platform Solution="*|ARM64" Project="x64" />
+      <Build Solution="Debug|x64" Project="false" />
     </Project>
   </Folder>
   <Folder Name="/03_ShcoolProject/FinalProject/">
     <Project Path="ProjectAssistant/Database/Database.sqlproj" Id="7d400b62-7933-424a-80ae-685f49001280">
       <Platform Project="AnyCPU" />
-      <Build />
+      <Build Solution="*|Any CPU" />
+      <Build Solution="*|ARM64" />
+      <Build Solution="*|x86" />
+      <Build Solution="Release|x64" />
       <Deploy />
     </Project>
-    <Project Path="ProjectAssistant/ProjectAssistant1.Models/ProjectAssistant1.Models.csproj" />
-    <Project Path="ProjectAssistant/ProjectAssistant1.Server/ProjectAssistant1.Server.csproj" />
-    <Project Path="ProjectAssistant/ProjectAssistant1/ProjectAssistant1.csproj" />
+    <Project Path="ProjectAssistant/ProjectAssistant1.Models/ProjectAssistant1.Models.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="ProjectAssistant/ProjectAssistant1.Server/ProjectAssistant1.Server.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="ProjectAssistant/ProjectAssistant1/ProjectAssistant1.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
     <Project Path="ProjectAssistant/SqlServer/SqlServer.sqlproj" Id="6ecab00a-9763-4031-8f63-cd1217fd2580">
       <Platform Project="AnyCPU" />
-      <Build />
+      <Build Solution="*|Any CPU" />
+      <Build Solution="*|ARM64" />
+      <Build Solution="*|x86" />
+      <Build Solution="Release|x64" />
       <Deploy />
     </Project>
   </Folder>
@@ -75,18 +120,46 @@
   </Folder>
   <Folder Name="/04_CompanyProject/" />
   <Folder Name="/05_TestProject/">
-    <Project Path="DuckTrace.Cli/DuckTrace.Cli.csproj" />
-    <Project Path="DuckTrace.Tests/DuckTrace.Tests.csproj" />
-    <Project Path="TcpClientTest/TcpClientTest.csproj" Id="3e1b37ac-8671-4c7f-8b7f-b4b1b779aad6" />
-    <Project Path="TcpServerTest/TcpServerTest.csproj" />
+    <Project Path="DuckTrace.Cli/DuckTrace.Cli.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckTrace.Tests/DuckTrace.Tests.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="TcpClientTest/TcpClientTest.csproj" Id="3e1b37ac-8671-4c7f-8b7f-b4b1b779aad6">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="TcpServerTest/TcpServerTest.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
   </Folder>
   <Folder Name="/06_Analyze/">
-    <Project Path="DuckAnalyzer/DuckAnalyzer.CodeFixes/DuckAnalyzer.CodeFixes.csproj" Id="7e4a6380-40ed-428d-81ef-6b0a23400c33" />
-    <Project Path="DuckAnalyzer/DuckAnalyzer.Package/DuckAnalyzer.Package.csproj" Id="f0c88eeb-1114-46f7-80fe-219a8aaf3e6b" />
-    <Project Path="DuckAnalyzer/DuckAnalyzer.Test/DuckAnalyzer.Test.csproj" Id="418a8518-3245-46e2-9e6c-02ea367c662e" />
-    <Project Path="DuckAnalyzer/DuckAnalyzer.Vsix/DuckAnalyzer.Vsix.csproj" Id="137c0d13-3b7c-4267-83a9-0be53b0ce168" />
-    <Project Path="DuckAnalyzer/DuckAnalyzer/DuckAnalyzer.csproj" Id="fa21840b-8dd0-4a4a-8668-6c1518f43f75" />
-    <Project Path="DuckAssert/DuckLib.csproj" Id="52bdef81-3fc1-4528-b304-45a1b39ca5a4" />
-    <Project Path="DuckTrace/DuckTrace.csproj" />
+    <Project Path="DuckAnalyzer/DuckAnalyzer.CodeFixes/DuckAnalyzer.CodeFixes.csproj" Id="7e4a6380-40ed-428d-81ef-6b0a23400c33">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckAnalyzer/DuckAnalyzer.Package/DuckAnalyzer.Package.csproj" Id="f0c88eeb-1114-46f7-80fe-219a8aaf3e6b">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckAnalyzer/DuckAnalyzer.Test/DuckAnalyzer.Test.csproj" Id="418a8518-3245-46e2-9e6c-02ea367c662e">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckAnalyzer/DuckAnalyzer.Vsix/DuckAnalyzer.Vsix.csproj" Id="137c0d13-3b7c-4267-83a9-0be53b0ce168">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckAnalyzer/DuckAnalyzer/DuckAnalyzer.csproj" Id="fa21840b-8dd0-4a4a-8668-6c1518f43f75">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckAssert/DuckLib.csproj" Id="52bdef81-3fc1-4528-b304-45a1b39ca5a4">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckMerge/DuckMerge.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="DuckTrace/DuckTrace.csproj">
+      <Build Solution="Debug|x64" Project="false" />
+    </Project>
+    <Project Path="RuleGuard/RuleGuard.csproj" Id="7541c24e-53f4-406b-b0fe-662f376cc1d8">
+      <Build Solution="Debug|x64" Project="true" />
+    </Project>
   </Folder>
 </Solution>
