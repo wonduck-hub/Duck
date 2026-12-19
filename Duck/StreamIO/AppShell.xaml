@@ -7,8 +7,13 @@
     Title="StreamIO">
 
     <ShellContent
-        Title="Home"
-        ContentTemplate="{DataTemplate local:MainPage}"
-        Route="MainPage" />
+        Title="컨트롤러 테스트"
+        ContentTemplate="{DataTemplate local:ControllerTestView}"
+        Route="ControllerTestView" />
+
+    <ShellContent
+    Title="원격 접속"
+    ContentTemplate="{DataTemplate local:GameConnectView}"
+        Route="GameConnectView" />
 
 </Shell>

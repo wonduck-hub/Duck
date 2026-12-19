@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StreamIO.ControllerTestView"
+             BackgroundColor="#101827">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Label Text="GameSir 입력 테스트" FontSize="26" FontAttributes="Bold" TextColor="White" />
+            <Label x:Name="StatusLabel" Text="컨트롤러를 연결하고 버튼이나 스틱을 조작하세요."
+                   TextColor="#AAB8CC" />
+            <Label Text="버튼" FontSize="18" FontAttributes="Bold" TextColor="White" />
+            <FlexLayout x:Name="ButtonPanel" Wrap="Wrap" Direction="Row"
+                        BindableLayout.ItemsSource="{Binding Buttons}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate>
+                        <Label Text="{Binding Name}" BackgroundColor="{Binding BackgroundColor}"
+                               TextColor="White" Padding="12,8" Margin="0,0,8,8" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </FlexLayout>
+            <Label Text="스틱 및 트리거" FontSize="18" FontAttributes="Bold" TextColor="White" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="20" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                <VerticalStackLayout Grid.Row="0" Grid.Column="0" Spacing="4">
+                    <Label x:Name="LeftStickLabel" Text="왼쪽 스틱 X 0.00 / Y 0.00" TextColor="White" />
+                    <ProgressBar x:Name="LeftXBar" Progress="0.5" />
+                    <ProgressBar x:Name="LeftYBar" Progress="0.5" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4">
+                    <Label x:Name="RightStickLabel" Text="오른쪽 스틱 X 0.00 / Y 0.00" TextColor="White" />
+                    <ProgressBar x:Name="RightXBar" Progress="0.5" />
+                    <ProgressBar x:Name="RightYBar" Progress="0.5" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="1" Grid.Column="0" Spacing="4">
+                    <Label x:Name="LeftTriggerLabel" Text="L2 0.00" TextColor="White" />
+                    <ProgressBar x:Name="LeftTriggerBar" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="4">
+                    <Label x:Name="RightTriggerLabel" Text="R2 0.00" TextColor="White" />
+                    <ProgressBar x:Name="RightTriggerBar" />
+                </VerticalStackLayout>
+                <Label x:Name="HatLabel" Grid.Row="2" Grid.ColumnSpan="2" Text="방향 패드 X 0 / Y 0" TextColor="White" />
+            </Grid>
+            <Label x:Name="EventLabel" Text="최근 입력 없음" TextColor="#AAB8CC" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
