@@ -62,6 +62,9 @@
     <Project Path="DuckSarifMonitor/DuckQualityMonitor.csproj" Id="820daf6d-dfe8-4eb8-8b95-51b4fdd3fd3b">
       <Build Solution="Debug|x64" Project="false" />
     </Project>
+    <Project Path="StreamIO/StreamIO.csproj" Id="930bd5cf-73dd-4dbc-9c7d-fb1377a239bc">
+      <Deploy Solution="Debug|Any CPU" />
+    </Project>
     <Project Path="TestPhysics2D/WatermelonGameWindows.csproj">
       <Build Solution="Debug|x64" Project="false" />
     </Project>
@@ -158,8 +161,6 @@
     <Project Path="DuckTrace/DuckTrace.csproj">
       <Build Solution="Debug|x64" Project="false" />
     </Project>
-    <Project Path="RuleGuard/RuleGuard.csproj" Id="7541c24e-53f4-406b-b0fe-662f376cc1d8">
-      <Build Solution="Debug|x64" Project="true" />
-    </Project>
+    <Project Path="RuleGuard/RuleGuard.csproj" Id="7541c24e-53f4-406b-b0fe-662f376cc1d8" />
   </Folder>
 </Solution>
