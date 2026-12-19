@@ -6,6 +6,7 @@ namespace StreamIO.Host
         private System.ComponentModel.IContainer? components = null;
         private NumericUpDown mPortInput = null!;
         private Button mStartButton = null!;
+        private CheckBox mGamepadCheckBox = null!;
         private Label mAddressLabel = null!;
         private Label mStatusLabel = null!;
         private TextBox mInputDisplay = null!;
@@ -25,6 +26,7 @@ namespace StreamIO.Host
             components = new System.ComponentModel.Container();
             mPortInput = new NumericUpDown();
             mStartButton = new Button();
+            mGamepadCheckBox = new CheckBox();
             mAddressLabel = new Label();
             mStatusLabel = new Label();
             mInputDisplay = new TextBox();
@@ -60,9 +62,13 @@ namespace StreamIO.Host
             mStartButton.Text = "Host 시작";
             mStartButton.AutoSize = true;
             mStartButton.Click += OnStartClicked;
+            mGamepadCheckBox.Text = "가상 Xbox 패드 사용";
+            mGamepadCheckBox.Checked = true;
+            mGamepadCheckBox.AutoSize = true;
             controls.Controls.Add(portLabel);
             controls.Controls.Add(mPortInput);
             controls.Controls.Add(mStartButton);
+            controls.Controls.Add(mGamepadCheckBox);
             layout.Controls.Add(controls, 0, 1);
 
             mAddressLabel.AutoSize = true;

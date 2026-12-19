@@ -10,6 +10,7 @@ namespace StreamIO.Host
     {
         public event Action<string>? StatusChanged;
         public event Action<ControllerPacket>? PacketReceived;
+        public event Action? ClientDisconnected;
 
         public async Task RunAsync(int port, CancellationToken cancellationToken)
         {
@@ -36,6 +37,7 @@ namespace StreamIO.Host
                         }
                         finally
                         {
+                            ClientDisconnected?.Invoke();
                             StatusChanged?.Invoke("모바일 연결 종료");
                         }
                     }

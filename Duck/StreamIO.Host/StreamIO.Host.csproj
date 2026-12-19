@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Compile Include="../StreamIO.Shared/ControllerPacket.cs" Link="Shared/ControllerPacket.cs" />
+    <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>
 
 </Project>

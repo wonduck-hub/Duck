@@ -8,6 +8,7 @@ namespace StreamIO.Host
     {
         private readonly ClientReceiver mReceiver = new ClientReceiver();
         private CancellationTokenSource? mCancellation;
+        private VirtualGamepad? mGamepad;
 
         public Main()
         {
@@ -15,6 +16,7 @@ namespace StreamIO.Host
             mAddressLabel.Text = "로컬 IPv4: " + getLocalAddresses();
             mReceiver.StatusChanged += onStatusChanged;
             mReceiver.PacketReceived += onPacketReceived;
+            mReceiver.ClientDisconnected += onClientDisconnected;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -35,26 +37,51 @@ namespace StreamIO.Host
             {
                 mCancellation = cancellation;
                 mPortInput.Enabled = false;
+                mGamepadCheckBox.Enabled = false;
                 mStartButton.Text = "Host 중지";
+                bool bFailed = false;
                 try
                 {
+                    if (mGamepadCheckBox.Checked)
+                    {
+                        mGamepad = new VirtualGamepad();
+                        onStatusChanged("가상 Xbox 패드 생성됨");
+                    }
                     await mReceiver.RunAsync((int)mPortInput.Value, cancellation.Token);
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {
                 }
-                catch (SocketException exception)
+                catch (Exception exception)
                 {
+                    bFailed = true;
                     onStatusChanged($"Host 오류: {exception.Message}");
                 }
                 finally
                 {
+                    if (mGamepad != null)
+                    {
+                        try
+                        {
+                            mGamepad.Dispose();
+                        }
+                        catch (Exception exception)
+                        {
+                            bFailed = true;
+                            onStatusChanged($"가상 패드 종료 오류: {exception.Message}");
+                        }
+                        mGamepad = null;
+                    }
                     mCancellation = null;
                     if (!IsDisposed && !Disposing)
                     {
                         mPortInput.Enabled = true;
+                        mGamepadCheckBox.Enabled = true;
                         mStartButton.Text = "Host 시작";
-                        mStatusLabel.Text = "중지됨";
+                        if (!bFailed)
+                        {
+                            mStatusLabel.Text = "중지됨";
+                        }
                         mInputDisplay.Clear();
                     }
                 }
@@ -82,6 +109,10 @@ namespace StreamIO.Host
 
         private void onPacketReceived(ControllerPacket packet)
         {
+            if (mGamepad != null)
+            {
+                mGamepad.Update(packet);
+            }
             if (IsDisposed || Disposing)
             {
                 return;
@@ -92,6 +123,14 @@ namespace StreamIO.Host
                 $"오른쪽 스틱: X {packet.RightX:F2} / Y {packet.RightY:F2}{Environment.NewLine}" +
                 $"L2 {packet.LeftTrigger:F2} / R2 {packet.RightTrigger:F2}{Environment.NewLine}" +
                 $"방향 패드: X {packet.HatX:F2} / Y {packet.HatY:F2}";
+        }
+
+        private void onClientDisconnected()
+        {
+            if (mGamepad != null)
+            {
+                mGamepad.Reset();
+            }
         }
 
         private static string getLocalAddresses()
