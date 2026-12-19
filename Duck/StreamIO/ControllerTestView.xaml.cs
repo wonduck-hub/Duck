@@ -4,6 +4,7 @@ namespace StreamIO
     {
         private readonly Dictionary<int, ButtonState> mButtons;
 
+        public IReadOnlyCollection<ButtonState> Buttons => mButtons.Values;
 
         public ControllerTestView()
         {

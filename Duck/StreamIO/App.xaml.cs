@@ -4,6 +4,8 @@ namespace StreamIO
 {
     public partial class App : Application
     {
+        public PcConnection PcConnection { get; } = new PcConnection();
+
         public App()
         {
             InitializeComponent();

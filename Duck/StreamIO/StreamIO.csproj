@@ -82,4 +82,8 @@
 	  </MauiXaml>
 	</ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../StreamIO.Shared/ControllerPacket.cs" Link="Shared/ControllerPacket.cs" />
+  </ItemGroup>
+
 </Project>

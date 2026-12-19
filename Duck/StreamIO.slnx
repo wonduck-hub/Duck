@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="StreamIO/StreamIO.csproj" />
+  <Project Path="StreamIO.Host/StreamIO.Host.csproj" />
+</Solution>

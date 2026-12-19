@@ -2,11 +2,28 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="StreamIO.GameConnectView"
-             Title="GameConnectView">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             Title="원격 접속"
+             BackgroundColor="#101827">
+    <ScrollView>
+        <Grid Padding="20" ColumnDefinitions="*,*" ColumnSpacing="20">
+            <VerticalStackLayout Grid.Column="0" Spacing="12">
+                <Label Text="PC 연결" FontSize="26" FontAttributes="Bold" TextColor="White" />
+                <Label Text="StreamIO Host에 표시된 IPv4 주소와 포트를 입력하세요."
+                       TextColor="#AAB8CC" />
+                <Label Text="PC IP 주소" TextColor="White" />
+                <Entry x:Name="AddressEntry" Placeholder="192.168.0.10" TextColor="White"
+                       PlaceholderColor="#AAB8CC" Keyboard="Text" />
+                <Label Text="포트" TextColor="White" />
+                <Entry x:Name="PortEntry" Text="5000" Keyboard="Numeric" TextColor="White" />
+                <Button x:Name="ConnectButton" Text="연결 시작" Clicked="OnConnectClicked"
+                        BackgroundColor="#16855C" TextColor="White" />
+            </VerticalStackLayout>
+            <VerticalStackLayout Grid.Column="1" Spacing="12">
+                <Label Text="연결 상태" FontSize="22" FontAttributes="Bold" TextColor="White" />
+                <Label x:Name="ConnectionStatusLabel" Text="연결 안 됨" TextColor="#AAB8CC" />
+                <Label Text="연결 후 Android 컨트롤러 상태를 PC로 전송합니다."
+                       TextColor="#AAB8CC" />
+            </VerticalStackLayout>
+        </Grid>
+    </ScrollView>
 </ContentPage>

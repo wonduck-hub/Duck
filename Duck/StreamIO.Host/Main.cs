@@ -1,0 +1,118 @@
+using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using StreamIO.Shared;
+
+namespace StreamIO.Host
+{
+    public partial class Main : Form
+    {
+        private readonly ClientReceiver mReceiver = new ClientReceiver();
+        private CancellationTokenSource? mCancellation;
+
+        public Main()
+        {
+            InitializeComponent();
+            mAddressLabel.Text = "로컬 IPv4: " + getLocalAddresses();
+            mReceiver.StatusChanged += onStatusChanged;
+            mReceiver.PacketReceived += onPacketReceived;
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            mCancellation?.Cancel();
+            base.OnFormClosing(e);
+        }
+
+        private async void OnStartClicked(object? sender, EventArgs e)
+        {
+            if (mCancellation != null)
+            {
+                mCancellation.Cancel();
+                return;
+            }
+
+            using (CancellationTokenSource cancellation = new CancellationTokenSource())
+            {
+                mCancellation = cancellation;
+                mPortInput.Enabled = false;
+                mStartButton.Text = "Host 중지";
+                try
+                {
+                    await mReceiver.RunAsync((int)mPortInput.Value, cancellation.Token);
+                }
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+                {
+                }
+                catch (SocketException exception)
+                {
+                    onStatusChanged($"Host 오류: {exception.Message}");
+                }
+                finally
+                {
+                    mCancellation = null;
+                    if (!IsDisposed && !Disposing)
+                    {
+                        mPortInput.Enabled = true;
+                        mStartButton.Text = "Host 시작";
+                        mStatusLabel.Text = "중지됨";
+                        mInputDisplay.Clear();
+                    }
+                }
+            }
+        }
+
+        private void onStatusChanged(string status)
+        {
+            if (IsDisposed || Disposing)
+            {
+                return;
+            }
+            mStatusLabel.Text = status;
+            mLogList.Items.Add($"{DateTime.Now:HH:mm:ss}  {status}");
+            if (mLogList.Items.Count > 200)
+            {
+                mLogList.Items.RemoveAt(0);
+            }
+            mLogList.TopIndex = mLogList.Items.Count - 1;
+            if (status == "모바일 연결 종료")
+            {
+                mInputDisplay.Clear();
+            }
+        }
+
+        private void onPacketReceived(ControllerPacket packet)
+        {
+            if (IsDisposed || Disposing)
+            {
+                return;
+            }
+            mInputDisplay.Text =
+                $"버튼 키 코드: {string.Join(", ", packet.Buttons)}{Environment.NewLine}" +
+                $"왼쪽 스틱: X {packet.LeftX:F2} / Y {packet.LeftY:F2}{Environment.NewLine}" +
+                $"오른쪽 스틱: X {packet.RightX:F2} / Y {packet.RightY:F2}{Environment.NewLine}" +
+                $"L2 {packet.LeftTrigger:F2} / R2 {packet.RightTrigger:F2}{Environment.NewLine}" +
+                $"방향 패드: X {packet.HatX:F2} / Y {packet.HatY:F2}";
+        }
+
+        private static string getLocalAddresses()
+        {
+            List<string> addresses = new List<string>();
+            foreach (NetworkInterface network in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (network.OperationalStatus != OperationalStatus.Up ||
+                    network.NetworkInterfaceType == NetworkInterfaceType.Loopback)
+                {
+                    continue;
+                }
+                foreach (UnicastIPAddressInformation address in network.GetIPProperties().UnicastAddresses)
+                {
+                    if (address.Address.AddressFamily == AddressFamily.InterNetwork)
+                    {
+                        addresses.Add(address.Address.ToString());
+                    }
+                }
+            }
+            return addresses.Count == 0 ? "없음" : string.Join(", ", addresses);
+        }
+    }
+}
