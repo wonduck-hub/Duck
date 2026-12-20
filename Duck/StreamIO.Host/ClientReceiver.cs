@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -8,53 +9,38 @@ namespace StreamIO.Host
 {
     public class ClientReceiver
     {
-        public event Action<string>? StatusChanged;
-        public event Action<ControllerPacket>? PacketReceived;
-        public event Action? ClientDisconnected;
+        public event Action<string>? StatusChangedOrNull;
+        public event Action<string>? ReceiveErrorOrNull;
+        public event Action<ControllerPacket>? PacketReceivedOrNull;
+        public event Action? ClientDisconnectedOrNull;
 
         public async Task RunAsync(int port, CancellationToken cancellationToken)
         {
             TcpListener listener = new TcpListener(IPAddress.Any, port);
-            try
+            listener.Start();
+            StatusChangedOrNull?.Invoke($"포트 {port}에서 연결 대기 중");
+            while (!cancellationToken.IsCancellationRequested)
             {
-                listener.Start();
-                StatusChanged?.Invoke($"포트 {port}에서 연결 대기 중");
-                while (!cancellationToken.IsCancellationRequested)
+                using (TcpClient client = await listener.AcceptTcpClientAsync(cancellationToken))
                 {
-                    using (TcpClient client = await listener.AcceptTcpClientAsync(cancellationToken))
-                    {
-                        client.NoDelay = true;
-                        StatusChanged?.Invoke($"모바일 연결: {client.Client.RemoteEndPoint}");
-                        try
-                        {
-                            await receiveAsync(client, cancellationToken);
-                        }
-                        catch (Exception exception) when (exception is IOException ||
-                            exception is SocketException || exception is JsonException ||
-                            exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)
-                        {
-                            StatusChanged?.Invoke($"수신 종료: {exception.Message}");
-                        }
-                        finally
-                        {
-                            ClientDisconnected?.Invoke();
-                            StatusChanged?.Invoke("모바일 연결 종료");
-                        }
-                    }
-                    if (!cancellationToken.IsCancellationRequested)
-                    {
-                        StatusChanged?.Invoke($"포트 {port}에서 연결 대기 중");
-                    }
+                    client.NoDelay = true;
+                    StatusChangedOrNull?.Invoke($"모바일 연결: {client.Client.RemoteEndPoint}");
+                    await receiveAsync(client, cancellationToken);
+                    ClientDisconnectedOrNull?.Invoke();
+                    StatusChangedOrNull?.Invoke("모바일 연결 종료");
+                }
+                if (!cancellationToken.IsCancellationRequested)
+                {
+                    StatusChangedOrNull?.Invoke($"포트 {port}에서 연결 대기 중");
                 }
             }
-            finally
-            {
-                listener.Stop();
-            }
+            listener.Stop();
         }
 
         private async Task receiveAsync(TcpClient client, CancellationToken cancellationToken)
         {
+            Debug.Assert(client != null);
+            Debug.Assert(PacketReceivedOrNull != null);
             using (NetworkStream stream = client.GetStream())
             using (StreamReader reader = new StreamReader(stream, Encoding.UTF8, false, 1024, true))
             using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, true))
@@ -65,17 +51,18 @@ namespace StreamIO.Host
                     using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                     {
                         timeout.CancelAfter(TimeSpan.FromSeconds(10));
-                        string? line = await reader.ReadLineAsync(timeout.Token);
+                        string? line = await reader.ReadLineAsync(timeout.Token); // \n이 올때까지 계속 읽어들이는 함수
                         if (line == null)
                         {
                             return;
                         }
-                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(line);
+                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(line); // JSON 형식으로 오는 패킷을 받아와 디패키징 하고 그대로 사용
                         if (packet == null || packet.Version != 1 || packet.Buttons == null)
                         {
-                            throw new IOException("지원하지 않는 입력 데이터입니다.");
+                            ReceiveErrorOrNull?.Invoke(line);
+                            continue;
                         }
-                        PacketReceived?.Invoke(packet);
+                        PacketReceivedOrNull?.Invoke(packet);
                         await writer.WriteLineAsync("OK".AsMemory(), timeout.Token);
                     }
                 }

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using StreamIO.Shared;
@@ -14,9 +15,10 @@ namespace StreamIO.Host
         {
             InitializeComponent();
             mAddressLabel.Text = "로컬 IPv4: " + getLocalAddresses();
-            mReceiver.StatusChanged += onStatusChanged;
-            mReceiver.PacketReceived += onPacketReceived;
-            mReceiver.ClientDisconnected += onClientDisconnected;
+            mReceiver.StatusChangedOrNull += onStatusChanged;
+            mReceiver.PacketReceivedOrNull += onPacketReceived;
+            mReceiver.ClientDisconnectedOrNull += onClientDisconnected;
+            mReceiver.ReceiveErrorOrNull += onReceiveError;
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -40,56 +42,39 @@ namespace StreamIO.Host
                 mGamepadCheckBox.Enabled = false;
                 mStartButton.Text = "Host 중지";
                 bool bFailed = false;
-                try
+                if (mGamepadCheckBox.Checked)
                 {
-                    if (mGamepadCheckBox.Checked)
-                    {
-                        mGamepad = new VirtualGamepad();
-                        onStatusChanged("가상 Xbox 패드 생성됨");
-                    }
-                    await mReceiver.RunAsync((int)mPortInput.Value, cancellation.Token);
+                    mGamepad = new VirtualGamepad();
+                    onStatusChanged("가상 Xbox 패드 생성됨");
                 }
-                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+
+                Debug.Assert(mGamepad != null);
+
+                await mReceiver.RunAsync((int)mPortInput.Value, cancellation.Token);
+
+                mGamepad.Dispose();
+                mGamepad = null;
+
+                mCancellation = null;
+                if (!IsDisposed && !Disposing)
                 {
-                }
-                catch (Exception exception)
-                {
-                    bFailed = true;
-                    onStatusChanged($"Host 오류: {exception.Message}");
-                }
-                finally
-                {
-                    if (mGamepad != null)
+                    mPortInput.Enabled = true;
+                    mGamepadCheckBox.Enabled = true;
+                    mStartButton.Text = "Host 시작";
+                    if (!bFailed)
                     {
-                        try
-                        {
-                            mGamepad.Dispose();
-                        }
-                        catch (Exception exception)
-                        {
-                            bFailed = true;
-                            onStatusChanged($"가상 패드 종료 오류: {exception.Message}");
-                        }
-                        mGamepad = null;
+                        mStatusLabel.Text = "중지됨";
                     }
-                    mCancellation = null;
-                    if (!IsDisposed && !Disposing)
-                    {
-                        mPortInput.Enabled = true;
-                        mGamepadCheckBox.Enabled = true;
-                        mStartButton.Text = "Host 시작";
-                        if (!bFailed)
-                        {
-                            mStatusLabel.Text = "중지됨";
-                        }
-                        mInputDisplay.Clear();
-                    }
+                    mInputDisplay.Clear();
                 }
             }
         }
 
         private void onStatusChanged(string status)
         {
+            Debug.Assert(!IsDisposed);
+            Debug.Assert(!Disposing);
+
             if (IsDisposed || Disposing)
             {
                 return;
@@ -107,8 +92,29 @@ namespace StreamIO.Host
             }
         }
 
+        private void onReceiveError(string packet)
+        {
+            Debug.Assert(!IsDisposed);
+            Debug.Assert(!Disposing);
+
+            if (IsDisposed || Disposing)
+            {
+                return;
+            }
+            mLogList.Items.Add($"{DateTime.Now:HH:mm:ss}  잘못된 패킷 수신: {packet}");
+            if (mLogList.Items.Count > 200)
+            {
+                mLogList.Items.RemoveAt(0);
+            }
+            mLogList.TopIndex = mLogList.Items.Count - 1;
+        }
+
         private void onPacketReceived(ControllerPacket packet)
         {
+            Debug.Assert(mGamepad != null);
+            Debug.Assert(!IsDisposed);
+            Debug.Assert(!Disposing);
+
             if (mGamepad != null)
             {
                 mGamepad.Update(packet);
