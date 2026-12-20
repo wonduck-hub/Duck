@@ -23,7 +23,10 @@ namespace StreamIO.Host
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            mCancellation?.Cancel();
+            if (mCancellation != null)
+            {
+                mCancellation?.Cancel();
+            }
             base.OnFormClosing(e);
         }
 

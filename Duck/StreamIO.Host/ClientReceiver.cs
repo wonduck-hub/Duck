@@ -21,7 +21,17 @@ namespace StreamIO.Host
             StatusChangedOrNull?.Invoke($"포트 {port}에서 연결 대기 중");
             while (!cancellationToken.IsCancellationRequested)
             {
-                using (TcpClient client = await listener.AcceptTcpClientAsync(cancellationToken))
+                TcpClient client;
+                try
+                {
+                    client = await listener.AcceptTcpClientAsync(cancellationToken);
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                {
+                    break;
+                }
+
+                using (client) // 새로운 클라이언트를 기다림 
                 {
                     client.NoDelay = true;
                     StatusChangedOrNull?.Invoke($"모바일 연결: {client.Client.RemoteEndPoint}");
