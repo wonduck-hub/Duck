@@ -61,15 +61,26 @@ namespace StreamIO.Host
                     using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                     {
                         timeout.CancelAfter(TimeSpan.FromSeconds(10));
-                        string? line = await reader.ReadLineAsync(timeout.Token); // \n이 올때까지 계속 읽어들이는 함수
-                        if (line == null)
+
+                        string? lineOrNull = null;
+                        try
+                        {
+                            lineOrNull = await reader.ReadLineAsync(timeout.Token); // \n이 올때까지 계속 읽어들이는 함수
+                        }
+                        catch (Exception ex)
+                        {
+                            Debug.WriteLine(ex);
+                            return;
+                        }
+
+                        if (lineOrNull == null) // 정상 통신 종료일 때 null을 반환함
                         {
                             return;
                         }
-                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(line); // JSON 형식으로 오는 패킷을 받아와 디패키징 하고 그대로 사용
+                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(lineOrNull); // JSON 형식으로 오는 패킷을 받아와 디패키징 하고 그대로 사용
                         if (packet == null || packet.Version != 1 || packet.Buttons == null)
                         {
-                            ReceiveErrorOrNull?.Invoke(line);
+                            ReceiveErrorOrNull?.Invoke(lineOrNull);
                             continue;
                         }
                         PacketReceivedOrNull?.Invoke(packet);
