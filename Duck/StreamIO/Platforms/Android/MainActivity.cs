@@ -7,7 +7,7 @@ namespace StreamIO
     [Activity(Theme = "@style/Maui.SplashTheme", MainLauncher = true,
         LaunchMode = LaunchMode.SingleTop,
         ConfigurationChanges = ConfigChanges.ScreenSize | ConfigChanges.Orientation | ConfigChanges.UiMode | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Density,
-        ScreenOrientation = ScreenOrientation.ReverseLandscape)]
+        ScreenOrientation = ScreenOrientation.SensorLandscape)]
     public class MainActivity : MauiAppCompatActivity
     {
         public static event Action<int, bool, string>? ButtonChanged;

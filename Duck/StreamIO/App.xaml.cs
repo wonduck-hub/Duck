@@ -1,5 +1,3 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-
 namespace StreamIO
 {
     public partial class App : Application
@@ -13,7 +11,21 @@ namespace StreamIO
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new AppShell());
+            Window window = new Window(new AppShell());
+            window.Created += onWindowKeepScreenOn;
+            window.Activated += onWindowKeepScreenOn;
+            window.Stopped += onWindowAllowScreenOff;
+            return window;
+        }
+
+        private void onWindowKeepScreenOn(object? sender, EventArgs e)
+        {
+            DeviceDisplay.Current.KeepScreenOn = true;
+        }
+
+        private void onWindowAllowScreenOff(object? sender, EventArgs e)
+        {
+            DeviceDisplay.Current.KeepScreenOn = false;
         }
     }
 }
