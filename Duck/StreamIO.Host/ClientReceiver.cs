@@ -9,6 +9,9 @@ namespace StreamIO.Host
 {
     public class ClientReceiver
     {
+        /*
+         * 이렇게 받은 패킷에 대한 처리를 Action을 사용해 외부로 빼야지 통신 쪽 코드가 훨씬 간결해짐
+         */
         public event Action<string>? StatusChangedOrNull;
         public event Action<string>? ReceiveErrorOrNull;
         public event Action<ControllerPacket>? PacketReceivedOrNull;
@@ -26,8 +29,9 @@ namespace StreamIO.Host
                 {
                     client = await listener.AcceptTcpClientAsync(cancellationToken);
                 }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                catch (Exception ex)
                 {
+                    Debug.WriteLine(ex);
                     break;
                 }
 
@@ -77,7 +81,9 @@ namespace StreamIO.Host
                         {
                             return;
                         }
-                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(lineOrNull); // JSON 형식으로 오는 패킷을 받아와 디패키징 하고 그대로 사용
+
+                        // JSON 형식으로 오는 패킷을 받아와 디패키징 하고 그대로 사용
+                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(lineOrNull); 
                         if (packet == null || packet.Version != 1 || packet.Buttons == null)
                         {
                             ReceiveErrorOrNull?.Invoke(lineOrNull);
