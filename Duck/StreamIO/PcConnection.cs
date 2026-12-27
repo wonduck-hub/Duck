@@ -23,10 +23,19 @@ namespace StreamIO
                 return;
             }
 
+            // 통신 구조:
+            // - 입력 이벤트는 UI 스레드에서 빈번하게 발생하므로 핸들러에서는 공유 상태만 갱신한다.
+            // - 소켓 송수신은 이 메서드의 단일 루프가 독점해 동시 쓰기와 요청/응답 순서 꼬임을 막는다.
+            // - 33ms(약 30Hz)마다 최신 상태를 보내고 호스트의 "OK"를 기다린다.
+            // - 입력이 없어도 계속 보내므로 호스트의 10초 읽기 타임아웃을 피하는 keepalive 역할을 겸하고,
+            //   5초 응답 타임아웃과 "OK" 검사로 연결 상태를 확인한다.
+            // - 이벤트 기반 송신은 속도 제한/송신 큐/하트비트를 별도로 구현해야 해서 단일 루프로 단순화했다.
             using (CancellationTokenSource cancellation = new CancellationTokenSource())
             {
                 mCancellation = cancellation;
 #if ANDROID
+                // 핸들러는 네트워크를 직접 건드리지 않고 상태만 갱신한다.
+                // 실제 전송은 아래 30Hz 송신 루프가 담당한다.
                 MainActivity.ButtonChanged += onButtonChanged;
                 MainActivity.MotionChanged += onMotionChanged;
 #endif
@@ -34,7 +43,7 @@ namespace StreamIO
                 {
                     setStatus("연결 중");
                     using (TcpClient client = new TcpClient())
-                    using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation.Token))
+                    using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation.Token)) // CancellationToken을 발생시키는 개체
                     {
                         timeout.CancelAfter(TimeSpan.FromSeconds(10));
                         await client.ConnectAsync(address, port, timeout.Token);
@@ -45,6 +54,7 @@ namespace StreamIO
                         using (PeriodicTimer timer = new PeriodicTimer(TimeSpan.FromMilliseconds(33)))
                         {
                             writer.AutoFlush = true;
+                            // 33ms(약 30Hz) 주기로 최신 입력 스냅샷을 한 번씩 전송한다.
                             do
                             {
                                 timeout.CancelAfter(TimeSpan.FromSeconds(5));
@@ -65,7 +75,7 @@ namespace StreamIO
                         }
                     }
                 }
-                catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+                catch (OperationCanceledException) when (cancellation.IsCancellationRequested) // CancellationTokenSource용 예외처리
                 {
                     Status = "연결 해제됨";
                 }
