@@ -83,7 +83,7 @@ namespace StreamIO.Host
                         }
 
                         // JSON 형식으로 오는 패킷을 받아와 디패키징 하고 그대로 사용
-                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(lineOrNull); 
+                        ControllerPacket? packet = JsonSerializer.Deserialize<ControllerPacket>(lineOrNull);
                         if (packet == null || packet.Version != 1 || packet.Buttons == null)
                         {
                             ReceiveErrorOrNull?.Invoke(lineOrNull);
