@@ -38,7 +38,7 @@ C#/.NET과 C++20 기반 개인 프로젝트를 한 저장소에서 관리하는 
 | DuckHex ([README](Duck/DuckHex/README.md)) | C++20, Win32, Direct3D 11, ImGui | 2026-11 | 대용량 파일용 Hex 편집기 |
 | DHexEditor | C++, WinUI | 2026-07 | 초기 Hex 편집기 |
 | DuckChat / DuckChatForm / DuckChatServer | C++20, C# WinUI3/WinForms | 2026-11 | 채팅 프로토콜, 서버, 클라이언트 |
-| StreamIO / StreamIO.Host / StreamIO.Shared | .NET MAUI, WinForms, ViGEmBus | 2026-12 | 모바일 입력 스트리밍과 가상 컨트롤러 ([Host README](Duck/StreamIO.Host/README.md)) |
+| StreamIO / StreamIO.Host / StreamIO.Shared | .NET MAUI, WinForms, HIDMaestro | 2026-12 | 모바일 입력 스트리밍과 가상 컨트롤러 ([Host README](Duck/StreamIO.Host/README.md)) |
 | DuckStateViewer | C++, CMake, ImGui (Linux) | 2026-09 | 시스템 상태 뷰어 |
 | DuckLLM ([README](Duck/DuckLLM/README.md)) | C++, CMake, ONNX Runtime GenAI | 2026-09 | 로컬 LLM CLI |
 | OnnxStudio / OnnxProjcet | C# WinUI3 / C++ WinUI | 2026-07 | ONNX 실험 UI |

@@ -45,30 +45,52 @@ namespace StreamIO.Host
                 mGamepadCheckBox.Enabled = false;
                 mStartButton.Text = "Host 중지";
                 bool bFailed = false;
-                if (mGamepadCheckBox.Checked)
+                try
                 {
-                    mGamepad = new VirtualGamepad();
-                    onStatusChanged("가상 Xbox 패드 생성됨");
-                }
-
-                Debug.Assert(mGamepad != null);
-
-                await mReceiver.RunAsync((int)mPortInput.Value, cancellation.Token);
-
-                mGamepad.Dispose();
-                mGamepad = null;
-
-                mCancellation = null;
-                if (!IsDisposed && !Disposing)
-                {
-                    mPortInput.Enabled = true;
-                    mGamepadCheckBox.Enabled = true;
-                    mStartButton.Text = "Host 시작";
-                    if (!bFailed)
+                    if (mGamepadCheckBox.Checked)
                     {
-                        mStatusLabel.Text = "중지됨";
+                        onStatusChanged("가상 Xbox 패드 생성 중");
+                        mGamepad = await Task.Run(() => new VirtualGamepad());
+                        if (!cancellation.IsCancellationRequested)
+                        {
+                            onStatusChanged("가상 Xbox 패드 생성됨");
+                        }
                     }
-                    mInputDisplay.Clear();
+
+                    if (!cancellation.IsCancellationRequested)
+                    {
+                        await mReceiver.RunAsync((int)mPortInput.Value, cancellation.Token);
+                    }
+                }
+                catch (Exception exception)
+                {
+                    bFailed = true;
+                    if (!IsDisposed && !Disposing)
+                    {
+                        onStatusChanged("Host 오류: " + exception.Message);
+                        MessageBox.Show(this, exception.Message, "StreamIO Host", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                }
+                finally
+                {
+                    if (mGamepad != null)
+                    {
+                        mGamepad.Dispose();
+                        mGamepad = null;
+                    }
+
+                    mCancellation = null;
+                    if (!IsDisposed && !Disposing)
+                    {
+                        mPortInput.Enabled = true;
+                        mGamepadCheckBox.Enabled = true;
+                        mStartButton.Text = "Host 시작";
+                        if (!bFailed)
+                        {
+                            mStatusLabel.Text = "중지됨";
+                        }
+                        mInputDisplay.Clear();
+                    }
                 }
             }
         }
@@ -114,7 +136,6 @@ namespace StreamIO.Host
 
         private void onPacketReceived(ControllerPacket packet)
         {
-            Debug.Assert(mGamepad != null);
             Debug.Assert(!IsDisposed);
             Debug.Assert(!Disposing);
 

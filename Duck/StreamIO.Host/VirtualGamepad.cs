@@ -1,67 +1,111 @@
-using Nefarius.ViGEm.Client;
-using Nefarius.ViGEm.Client.Targets;
-using Nefarius.ViGEm.Client.Targets.Xbox360;
+using HIDMaestro;
 using StreamIO.Shared;
 
 namespace StreamIO.Host
 {
     public class VirtualGamepad : IDisposable
     {
-        private readonly ViGEmClient mClient;
-        private readonly IXbox360Controller mController;
+        private const string PROFILE_ID = "xbox-360-wired";
+
+        private readonly HMContext mContext;
+        private readonly HMController mController;
         private bool mbDisposed;
 
         public VirtualGamepad()
         {
-            ViGEmClient? clientOrNull = null;
+            HMContext context = new HMContext();
             try
             {
-                clientOrNull = new ViGEmClient();
-                mClient = clientOrNull;
-                mController = mClient.CreateXbox360Controller();
-                mController.AutoSubmitReport = false;
-                mController.Connect();
+                context.LoadDefaultProfiles();
+                context.InstallDriver();
+                HMProfile? profileOrNull = context.GetProfile(PROFILE_ID);
+                if (profileOrNull == null)
+                {
+                    throw new InvalidOperationException("HIDMaestro 프로필을 찾지 못했습니다: " + PROFILE_ID);
+                }
+                HMController controller = context.CreateController(profileOrNull);
+                mContext = context;
+                mController = controller;
             }
             catch (Exception exception)
             {
-                clientOrNull?.Dispose();
-                throw new InvalidOperationException("가상 Xbox 패드를 만들지 못했습니다. ViGEmBus 설치 상태를 확인하세요. " + exception.Message, exception);
+                context.Dispose();
+                throw new InvalidOperationException("가상 Xbox 패드를 만들지 못했습니다. 관리자 권한으로 실행했는지와 HIDMaestro 드라이버 설치 상태를 확인하세요. " + exception.Message, exception);
             }
         }
 
         public void Update(ControllerPacket packet)
         {
             HashSet<int> buttons = new HashSet<int>(packet.Buttons);
-            mController.ResetReport();
-            mController.SetButtonState(Xbox360Button.A, buttons.Contains(96));
-            mController.SetButtonState(Xbox360Button.B, buttons.Contains(97));
-            mController.SetButtonState(Xbox360Button.X, buttons.Contains(99));
-            mController.SetButtonState(Xbox360Button.Y, buttons.Contains(100));
-            mController.SetButtonState(Xbox360Button.LeftShoulder, buttons.Contains(102));
-            mController.SetButtonState(Xbox360Button.RightShoulder, buttons.Contains(103));
-            mController.SetButtonState(Xbox360Button.LeftThumb, buttons.Contains(106));
-            mController.SetButtonState(Xbox360Button.RightThumb, buttons.Contains(107));
-            mController.SetButtonState(Xbox360Button.Start, buttons.Contains(108));
-            mController.SetButtonState(Xbox360Button.Back, buttons.Contains(109));
-            mController.SetButtonState(Xbox360Button.Guide, buttons.Contains(110));
-            mController.SetButtonState(Xbox360Button.Up, buttons.Contains(19) || packet.HatY < -0.5F);
-            mController.SetButtonState(Xbox360Button.Down, buttons.Contains(20) || packet.HatY > 0.5F);
-            mController.SetButtonState(Xbox360Button.Left, buttons.Contains(21) || packet.HatX < -0.5F);
-            mController.SetButtonState(Xbox360Button.Right, buttons.Contains(22) || packet.HatX > 0.5F);
+            bool bDpadUp = buttons.Contains(19) || packet.HatY < -0.5F;
+            bool bDpadDown = buttons.Contains(20) || packet.HatY > 0.5F;
+            bool bDpadLeft = buttons.Contains(21) || packet.HatX < -0.5F;
+            bool bDpadRight = buttons.Contains(22) || packet.HatX > 0.5F;
 
-            mController.SetAxisValue(Xbox360Axis.LeftThumbX, toAxis(packet.LeftX));
-            mController.SetAxisValue(Xbox360Axis.LeftThumbY, toAxis(-packet.LeftY));
-            mController.SetAxisValue(Xbox360Axis.RightThumbX, toAxis(packet.RightX));
-            mController.SetAxisValue(Xbox360Axis.RightThumbY, toAxis(-packet.RightY));
-            mController.SetSliderValue(Xbox360Slider.LeftTrigger, toTrigger(packet.LeftTrigger, buttons.Contains(104)));
-            mController.SetSliderValue(Xbox360Slider.RightTrigger, toTrigger(packet.RightTrigger, buttons.Contains(105)));
-            mController.SubmitReport();
+            HMButton pressedButtons = HMButton.None;
+            if (buttons.Contains(96))
+            {
+                pressedButtons |= HMButton.A;
+            }
+            if (buttons.Contains(97))
+            {
+                pressedButtons |= HMButton.B;
+            }
+            if (buttons.Contains(99))
+            {
+                pressedButtons |= HMButton.X;
+            }
+            if (buttons.Contains(100))
+            {
+                pressedButtons |= HMButton.Y;
+            }
+            if (buttons.Contains(102))
+            {
+                pressedButtons |= HMButton.LeftBumper;
+            }
+            if (buttons.Contains(103))
+            {
+                pressedButtons |= HMButton.RightBumper;
+            }
+            if (buttons.Contains(106))
+            {
+                pressedButtons |= HMButton.LeftStick;
+            }
+            if (buttons.Contains(107))
+            {
+                pressedButtons |= HMButton.RightStick;
+            }
+            if (buttons.Contains(108))
+            {
+                pressedButtons |= HMButton.Start;
+            }
+            if (buttons.Contains(109))
+            {
+                pressedButtons |= HMButton.Back;
+            }
+            if (buttons.Contains(110))
+            {
+                pressedButtons |= HMButton.Guide;
+            }
+
+            HMGamepadState state = new HMGamepadState();
+            state.Buttons = pressedButtons;
+            state.Hat = toHat(bDpadUp, bDpadDown, bDpadLeft, bDpadRight);
+            state.Axes = HMGamepadStateHelpers.StandardAxes(
+                mController.Profile,
+                toUnit(packet.LeftX),
+                toUnit(packet.LeftY),
+                toUnit(packet.RightX),
+                toUnit(packet.RightY),
+                toTrigger(packet.LeftTrigger, buttons.Contains(104)),
+                toTrigger(packet.RightTrigger, buttons.Contains(105)));
+            mController.SubmitState(state);
         }
 
         public void Reset()
         {
-            mController.ResetReport();
-            mController.SubmitReport();
+            HMGamepadState state = new HMGamepadState();
+            mController.SubmitState(state);
         }
 
         public void Dispose()
@@ -73,27 +117,63 @@ namespace StreamIO.Host
             mbDisposed = true;
             try
             {
-                mController.Disconnect();
+                mController.Dispose();
             }
             finally
             {
-                mClient.Dispose();
+                mContext.Dispose();
             }
         }
 
-        private static short toAxis(float value)
+        private static HMHat toHat(bool bUp, bool bDown, bool bLeft, bool bRight)
         {
-            float clamped = Math.Clamp(value, -1F, 1F);
-            return (short)Math.Round(clamped < 0 ? clamped * 32768F : clamped * 32767F);
+            if (bUp && bLeft)
+            {
+                return HMHat.NorthWest;
+            }
+            if (bUp && bRight)
+            {
+                return HMHat.NorthEast;
+            }
+            if (bDown && bLeft)
+            {
+                return HMHat.SouthWest;
+            }
+            if (bDown && bRight)
+            {
+                return HMHat.SouthEast;
+            }
+            if (bUp)
+            {
+                return HMHat.North;
+            }
+            if (bDown)
+            {
+                return HMHat.South;
+            }
+            if (bLeft)
+            {
+                return HMHat.West;
+            }
+            if (bRight)
+            {
+                return HMHat.East;
+            }
+            return HMHat.None;
         }
 
-        private static byte toTrigger(float value, bool bPressed)
+        private static float toUnit(float value)
+        {
+            return Math.Clamp((value + 1F) / 2F, 0F, 1F);
+        }
+
+        private static float toTrigger(float value, bool bPressed)
         {
             if (bPressed)
             {
-                return byte.MaxValue;
+                return 1F;
             }
-            return (byte)Math.Round(Math.Clamp(value, 0F, 1F) * byte.MaxValue);
+            return Math.Clamp(value, 0F, 1F);
         }
     }
 }
