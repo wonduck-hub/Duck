@@ -59,7 +59,7 @@ namespace StreamIO
                     {
                         timeout.CancelAfter(TimeSpan.FromSeconds(10)); // 시간 내에 CancelAfter을 다시 호출하면 됨, 보통 반복문에서 using과 함께 사용될 듯
                         await client.ConnectAsync(address, port, timeout.Token);
-                        client.NoDelay = true;
+                        client.NoDelay = true; // 네이글 알고리즘 OFF
                         using (NetworkStream stream = client.GetStream())
                         using (StreamReader reader = new StreamReader(stream, Encoding.UTF8, false, 1024, true))
                         using (StreamWriter writer = new StreamWriter(stream, new UTF8Encoding(false), 1024, true))

@@ -10,6 +10,7 @@ namespace StreamIO.Host
         private readonly ClientReceiver mReceiver = new ClientReceiver();
         private CancellationTokenSource? mCancellation;
         private VirtualGamepad? mGamepad;
+        private ScreenServer? mScreenServer;
 
         public Main()
         {
@@ -19,6 +20,7 @@ namespace StreamIO.Host
             mReceiver.PacketReceivedOrNull += onPacketReceived;
             mReceiver.ClientDisconnectedOrNull += onClientDisconnected;
             mReceiver.ReceiveErrorOrNull += onReceiveError;
+            refreshWindows();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
@@ -38,11 +40,27 @@ namespace StreamIO.Host
                 return;
             }
 
+            WindowInfo? screenWindowOrNull = null;
+            if (mScreenCheckBox.Checked)
+            {
+                screenWindowOrNull = mWindowComboBox.SelectedItem as WindowInfo;
+                if (screenWindowOrNull == null)
+                {
+                    onStatusChanged("화면 전송할 창을 선택하세요.");
+                    MessageBox.Show(this, "화면 전송을 사용하려면 전송할 창을 선택하세요.", "StreamIO Host", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
             using (CancellationTokenSource cancellation = new CancellationTokenSource())
             {
                 mCancellation = cancellation;
                 mPortInput.Enabled = false;
                 mGamepadCheckBox.Enabled = false;
+                mWindowComboBox.Enabled = false;
+                mRefreshWindowsButton.Enabled = false;
+                mVideoPortInput.Enabled = false;
+                mScreenCheckBox.Enabled = false;
                 mStartButton.Text = "Host 중지";
                 bool bFailed = false;
                 try
@@ -54,6 +72,28 @@ namespace StreamIO.Host
                         if (!cancellation.IsCancellationRequested)
                         {
                             onStatusChanged("가상 Xbox 패드 생성됨");
+                        }
+                    }
+
+                    if (screenWindowOrNull != null && !cancellation.IsCancellationRequested)
+                    {
+                        int videoPort = (int)mVideoPortInput.Value;
+                        ScreenServer screenServer = new ScreenServer(screenWindowOrNull.Handle, videoPort);
+                        screenServer.StatusChangedOrNull += reportScreenStatus;
+                        try
+                        {
+                            await Task.Run(() => screenServer.Start());
+                        }
+                        catch
+                        {
+                            screenServer.StatusChangedOrNull -= reportScreenStatus;
+                            screenServer.Dispose();
+                            throw;
+                        }
+                        mScreenServer = screenServer;
+                        if (!cancellation.IsCancellationRequested && !IsDisposed && !Disposing)
+                        {
+                            onStatusChanged("화면 전송 대기: 포트 " + videoPort);
                         }
                     }
 
@@ -73,6 +113,12 @@ namespace StreamIO.Host
                 }
                 finally
                 {
+                    if (mScreenServer != null)
+                    {
+                        mScreenServer.StatusChangedOrNull -= reportScreenStatus;
+                        mScreenServer.Dispose();
+                        mScreenServer = null;
+                    }
                     if (mGamepad != null)
                     {
                         mGamepad.Dispose();
@@ -84,6 +130,10 @@ namespace StreamIO.Host
                     {
                         mPortInput.Enabled = true;
                         mGamepadCheckBox.Enabled = true;
+                        mWindowComboBox.Enabled = true;
+                        mRefreshWindowsButton.Enabled = true;
+                        mVideoPortInput.Enabled = true;
+                        mScreenCheckBox.Enabled = true;
                         mStartButton.Text = "Host 시작";
                         if (!bFailed)
                         {
@@ -93,6 +143,63 @@ namespace StreamIO.Host
                     }
                 }
             }
+        }
+
+        private void OnRefreshWindowsClicked(object? sender, EventArgs e)
+        {
+            refreshWindows();
+        }
+
+        private void refreshWindows()
+        {
+            WindowInfo? selectedOrNull = mWindowComboBox.SelectedItem as WindowInfo;
+            IntPtr selectedHandle = IntPtr.Zero;
+            if (selectedOrNull != null)
+            {
+                selectedHandle = selectedOrNull.Handle;
+            }
+
+            List<WindowInfo> windows = WindowEnumerator.GetWindows();
+            mWindowComboBox.BeginUpdate();
+            try
+            {
+                mWindowComboBox.Items.Clear();
+                int selectedIndex = -1;
+                for (int index = 0; index < windows.Count; index++)
+                {
+                    mWindowComboBox.Items.Add(windows[index]);
+                    if (windows[index].Handle == selectedHandle)
+                    {
+                        selectedIndex = index;
+                    }
+                }
+                if (selectedIndex >= 0)
+                {
+                    mWindowComboBox.SelectedIndex = selectedIndex;
+                }
+            }
+            finally
+            {
+                mWindowComboBox.EndUpdate();
+            }
+        }
+
+        private void reportScreenStatus(string status)
+        {
+            if (IsDisposed || Disposing || !IsHandleCreated)
+            {
+                return;
+            }
+            if (InvokeRequired)
+            {
+                BeginInvoke(new Action<string>(reportScreenStatus), status);
+                return;
+            }
+            if (IsDisposed || Disposing)
+            {
+                return;
+            }
+            onStatusChanged(status);
         }
 
         private void onStatusChanged(string status)

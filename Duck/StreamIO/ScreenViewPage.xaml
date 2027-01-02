@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StreamIO.ScreenViewPage"
+             Title="화면 보기"
+             BackgroundColor="#101827">
+    <Grid x:Name="RootGrid" Padding="16" ColumnDefinitions="280,*" ColumnSpacing="16">
+        <ScrollView x:Name="ControlPanel" Grid.Column="0">
+            <VerticalStackLayout Spacing="10">
+                <Label Text="화면 보기" FontSize="24" FontAttributes="Bold" TextColor="White" />
+                <Label Text="Host에서 선택한 창의 화면을 표시합니다." TextColor="#AAB8CC" />
+                <Label Text="PC IP 주소" TextColor="White" />
+                <Entry x:Name="AddressEntry" Placeholder="192.168.0.10" TextColor="White"
+                       PlaceholderColor="#AAB8CC" Keyboard="Text" />
+                <Label Text="화면 포트" TextColor="White" />
+                <Entry x:Name="PortEntry" Text="5001" Keyboard="Numeric" TextColor="White" />
+                <Button x:Name="ConnectButton" Text="연결 시작" Clicked="OnConnectClicked"
+                        BackgroundColor="#16855C" TextColor="White" />
+                <Button x:Name="FullscreenButton" Text="전체화면" Clicked="OnFullscreenClicked"
+                        BackgroundColor="#2563EB" TextColor="White" />
+                <Label Text="연결 상태" FontSize="18" FontAttributes="Bold" TextColor="White" />
+                <Label x:Name="StatusLabel" Text="연결 안 됨" TextColor="#AAB8CC" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid x:Name="VideoContainer" Grid.Column="1" BackgroundColor="Black">
+            <Image x:Name="ScreenImage" Aspect="AspectFit" />
+            <Button x:Name="ExitFullscreenButton" Text="전체화면 종료"
+                    Clicked="OnExitFullscreenClicked" IsVisible="False"
+                    HorizontalOptions="End" VerticalOptions="Start" Margin="0,12,12,0"
+                    Padding="12,6" BackgroundColor="#99000000" TextColor="White" FontSize="12" />
+        </Grid>
+    </Grid>
+</ContentPage>

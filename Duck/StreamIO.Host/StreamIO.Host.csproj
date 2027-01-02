@@ -2,16 +2,19 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="../StreamIO.Shared/ControllerPacket.cs" Link="Shared/ControllerPacket.cs" />
+    <Compile Include="../StreamIO.Shared/VideoFrameHeader.cs" Link="Shared/VideoFrameHeader.cs" />
+    <Compile Include="../StreamIO.Shared/ScreenProtocol.cs" Link="Shared/ScreenProtocol.cs" />
     <Reference Include="HIDMaestro.Core">
       <HintPath>ThirdParty\HIDMaestro.Core.dll</HintPath>
       <Private>true</Private>

@@ -84,6 +84,8 @@
 
   <ItemGroup>
     <Compile Include="../StreamIO.Shared/ControllerPacket.cs" Link="Shared/ControllerPacket.cs" />
+    <Compile Include="../StreamIO.Shared/VideoFrameHeader.cs" Link="Shared/VideoFrameHeader.cs" />
+    <Compile Include="../StreamIO.Shared/ScreenProtocol.cs" Link="Shared/ScreenProtocol.cs" />
   </ItemGroup>
 
 </Project>
